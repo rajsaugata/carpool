@@ -1,0 +1,55 @@
+name: CLI release
+
+on:
+  push:
+    tags: ["cli-v*"]
+  pull_request:
+    paths: ["cli/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+      - run: go vet ./...
+      - run: go test ./...
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/cli-v')
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+      - name: Build binaries
+        working-directory: cli
+        run: |
+          VERSION="${GITHUB_REF_NAME#cli-v}"
+          mkdir -p dist
+          for target in windows/amd64 darwin/arm64 darwin/amd64 linux/amd64; do
+            GOOS="${target%/*}"; GOARCH="${target#*/}"
+            ext=""; [ "$GOOS" = windows ] && ext=".exe"
+            out="dist/carpool_${VERSION}_${GOOS}_${GOARCH}"
+            mkdir -p "$out"
+            CGO_ENABLED=0 GOOS=$GOOS GOARCH=$GOARCH go build -trimpath \
+              -ldflags "-s -w -X github.com/rajsaugata/carpool/cli/internal/app.Version=${VERSION}" \
+              -o "$out/carpool${ext}" ./cmd/carpool
+            cp README.md "$out/"
+            (cd dist && zip -qr "$(basename "$out").zip" "$(basename "$out")")
+          done
+          (cd dist && sha256sum *.zip > checksums.txt)
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" cli/dist/*.zip cli/dist/checksums.txt --title "carpool CLI ${GITHUB_REF_NAME#cli-v}" --generate-notes
