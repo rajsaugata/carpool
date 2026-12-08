@@ -1,0 +1,40 @@
+# --- Secrets: these files hold real passwords/keys for this specific install.
+# Never commit them. Each has a matching .example file with the placeholder
+# version — copy it to the real filename and fill in your own values after
+# cloning this repo anywhere new.
+db.php
+admin_config.php
+cron_config.php
+vapid_config.php
+movies_config.php
+youtube_config.php
+
+# --- Composer (only relevant if you ever run `composer require minishlink/web-push`
+# for push notifications, per README-SYNC-SETUP.md's seventh update)
+/vendor/
+composer.lock
+
+# --- Local/editor/OS noise
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+
+# --- Also kept out of the repo (added when the code was first pushed to GitHub)
+# A second copy of the real cron secret.
+cron_config1.php
+# Android signing key and store packages: anyone with the keystore can sign
+# updates as this app. Keep it backed up privately, never in git.
+*.keystore
+*.jks
+*.apk
+*.aab
+signing-key-info.txt
+Office Commute Part… - Google Play package/
+# Firebase config for the iOS wrapper.
+GoogleService-Info.plist
+# Scratch output and screenshots.
+Claude outputs/
+Screenshot*.png

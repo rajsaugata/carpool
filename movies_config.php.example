@@ -1,0 +1,50 @@
+<?php
+// movies_config.php.example — copy this file to movies_config.php and set
+// your own free TMDB API key. movies_config.php itself is gitignored (see
+// .gitignore) so your real key never gets committed to the repo.
+//
+// movies_config.php — the API key that lets this app pull this week's
+// Hindi/Bengali/English web series and movies (real poster images, a
+// short briefing, and which OTT app — or "In Movie Hall" — each one is
+// on) from The Movie Database (TMDB), for the passenger dashboard's new
+// "Entertainment" tile under "More for you".
+//
+// *** HOW TO GET YOUR OWN FREE KEY (a few minutes, no cost, no card) ***
+//   1. Go to https://www.themoviedb.org/ and create a free account.
+//   2. Once logged in, go to Settings > API (or themoviedb.org/settings/api).
+//   3. Click "Create" / "Request an API Key", choose "Developer" (personal,
+//      non-commercial use — this app qualifies), and fill in the short
+//      form (app name/URL/description — anything reasonable works, e.g.
+//      app name "KC Carpool", URL your smartyonline.in address).
+//   4. TMDB approves most Developer requests instantly. Copy the value
+//      shown as "API Key (v3 auth)" — NOT the longer "API Read Access
+//      Token" — and paste it below in place of the placeholder.
+//
+// *** SET THIS BEFORE USING THE ENTERTAINMENT TILE *** — the value below
+// is a deliberate non-secret, not a working default, same as
+// cron_config.php's own placeholder. Leaving it as-is just means
+// refresh_movies always replies "not configured" and never fetches
+// anything — safe by default, not silently broken.
+//
+// Once set, run migrate_v34.php (if you haven't already) and point a free
+// external scheduler at:
+//
+//   .../api.php?action=refresh_movies&secret=YOUR-CRON-SECRET
+//     — once a day is exactly right (this is what makes the "This week"
+//       picks actually change week to week) — pulls this week's Hindi/
+//       Bengali/English movies and web series from TMDB, tops each
+//       language up with what's currently popular if there aren't enough
+//       brand-new releases that week (Bengali especially can have thin
+//       weeks), and caches the result in movies_cache. Uses the same
+//       $CRON_SECRET as the other scheduled actions — see cron_config.php.
+//
+// One real limitation worth knowing about: TMDB's platform data (sourced
+// from JustWatch) is strong for the big national/global apps — Netflix,
+// Amazon Prime Video, Disney+ Hotstar/JioHotstar, SonyLIV, ZEE5,
+// JioCinema — but patchy to non-existent for small India-only regional
+// platforms (e.g. Hoichoi, which carries a lot of original Bengali
+// content). A Bengali title that's actually on one of those may show up
+// with no platform badge rather than a wrong one — this app never guesses
+// a platform it isn't genuinely told.
+
+$TMDB_API_KEY = 'CHANGE-THIS-TO-YOUR-OWN-FREE-TMDB-API-KEY';

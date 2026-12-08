@@ -1,0 +1,57 @@
+<?php
+// youtube_config.php.example — copy this file to youtube_config.php and set
+// your own free YouTube Data API key. youtube_config.php itself is
+// gitignored (see .gitignore) so your real key never gets committed to the
+// repo — same pattern as movies_config.php/cron_config.php.
+//
+// youtube_config.php — the API key that lets Romantic Songs play full-
+// length songs via YouTube's own official uploads (T-Series, Zee Music,
+// SVF, and similar labels), alongside the existing 30-second Apple
+// previews (round 172's player still handles those the same as before —
+// this is an extra "Play full song" option, not a replacement).
+//
+// *** WHY YOUTUBE, AND WHY THIS NEEDS A KEY AT ALL ***
+// There's no free API that streams full-length *licensed* commercial
+// music — that's not an oversight, it's how paid streaming rights work.
+// YouTube is the one legitimate free option, because YouTube itself holds
+// the licensing deals with the labels for those official uploads, and
+// embedding them via their own player is exactly what YouTube's embed
+// terms are meant for. The key below is only used to *search* for the
+// right video (find the matching official upload for a given song) — the
+// actual playback still streams straight from YouTube's own servers via
+// their embedded player, same "stream, don't proxy" rule this app already
+// holds Apple's previews to.
+//
+// *** HOW TO GET YOUR OWN FREE KEY (a few minutes, no cost, no card) ***
+//   1. Go to https://console.cloud.google.com/ and sign in with any Google
+//      account (create a free one if you don't have one).
+//   2. Create a new project (top bar > "New Project") — any name, e.g.
+//      "KC Carpool".
+//   3. Go to "APIs & Services" > "Library", search for "YouTube Data API
+//      v3", and click "Enable".
+//   4. Go to "APIs & Services" > "Credentials" > "Create Credentials" >
+//      "API key". Copy the key shown and paste it below in place of the
+//      placeholder.
+//   5. (Recommended, not required) Click "Edit API key" and restrict it to
+//      "YouTube Data API v3" only, so the key can't be used for anything
+//      else if it ever leaks.
+//
+// *** SET THIS BEFORE USING "PLAY FULL SONG" *** — the value below is a
+// deliberate non-secret, not a working default, same as
+// movies_config.php's own placeholder. Leaving it as-is just means
+// 'song_youtube_link' always replies "not configured" and the "Play full
+// song" option quietly stays unavailable — the 30-second Apple previews
+// keep working exactly as before either way.
+//
+// *** FREE QUOTA, AND WHY IT'S ENOUGH FOR THIS APP *** — Google's free
+// tier is 10,000 "units" a day, and one search costs 100 units — about
+// 100 song searches a day. This app only ever searches for a given song
+// ONCE, ever: the first passenger who taps "Play full song" on a
+// particular track triggers the search, and the matching YouTube video id
+// is cached forever in song_youtube_links (see migrate_v60.php) — every
+// later tap by anyone, for that same song, is a free cache read with zero
+// quota cost. For a carpool-sized passenger list discovering songs a few
+// at a time, 100 *new* songs a day is generous headroom, not a tight
+// limit.
+
+$YOUTUBE_API_KEY = 'CHANGE-THIS-TO-YOUR-OWN-FREE-YOUTUBE-API-KEY';

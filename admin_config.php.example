@@ -1,0 +1,14 @@
+<?php
+// admin_config.php.example — copy this file to admin_config.php and set your
+// own admin password. admin_config.php itself is gitignored (see .gitignore)
+// so your real password never gets committed to the repo.
+//
+// Pick something only you know — a passphrase of a few unrelated words is
+// both stronger and easier to type on a phone than a short mix of symbols.
+//
+// Note (round 82+): this value is only actually read for login until
+// migrate_v28.php has been run once — after that, the admin password lives
+// (hashed) in the database instead, and this file stops being consulted for
+// login at all. See README-SYNC-SETUP.md for details.
+
+$ADMIN_PASSWORD = 'CHANGE-THIS-PASSWORD-BEFORE-DEPLOYING';

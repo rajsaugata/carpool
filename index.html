@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SMARTY">
+<meta name="theme-color" content="#F3F5F8">
+<title>SMARTY</title>
+<link rel="manifest" href="./manifest.php">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<script>
+  // See admin.html's own copy of this for the full explanation — applied
+  // before the stylesheet paints, using the same 'kc_theme' localStorage
+  // key so a visitor's choice is consistent across all three pages on
+  // this one browser (not synced across devices, same as push opt-in).
+  (function(){
+    try{
+      var t = localStorage.getItem('kc_theme');
+      if(t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    }catch(e){}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root{
+    --bg:#F3F5F8;
+    --surface:#FFFFFF;
+    --surface-alt:#F8FAFC;
+    --border:#E2E8F0;
+    --border-strong:#CBD5E1;
+    --text:#1E293B;
+    --text-dim:#64748B;
+    --text-faint:#94A3B8;
+    --primary:#1D4ED8;
+    --primary-dark:#1E40AF;
+    --primary-dim:#DBEAFE;
+    --on-primary:#FFFFFF;
+    --accent-ck:#0F766E;
+    --accent-ck-dim:#CCFBF1;
+    --success:#15803D;
+    --success-dim:#DCFCE7;
+    --warning:#B45309;
+    --warning-dim:#FEF3C7;
+    --danger:#B91C1C;
+    --danger-dim:#FEE2E2;
+    --excess:#7C3AED;
+    --excess-dim:#EDE9FE;
+    --announce:#BE185D;
+    --announce-dim:#FCE7F3;
+    --gift:#0E7490;
+    --gift-dim:#CFFAFE;
+    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.06);
+  }
+  html[data-theme="dark"]{
+    --bg:#0B1220;
+    --surface:#111A2C;
+    --surface-alt:#17223A;
+    --border:#25334D;
+    --border-strong:#374863;
+    --text:#E5EAF2;
+    --text-dim:#93A2B8;
+    --text-faint:#64748B;
+    --primary:#5B8DEF;
+    --primary-dark:#8AB0F5;
+    --primary-dim:#1D2E4A;
+    --on-primary:#FFFFFF;
+    --accent-ck:#2DD4BF;
+    --accent-ck-dim:#123A38;
+    --success:#4ADE80;
+    --success-dim:#123420;
+    --warning:#FBBF24;
+    --warning-dim:#3F2C0B;
+    --danger:#F87171;
+    --danger-dim:#3F1717;
+    --excess:#B39DFB;
+    --excess-dim:#2C2150;
+    --announce:#F472B6;
+    --announce-dim:#4A1942;
+    --gift:#22D3EE;
+    --gift-dim:#0E3A44;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.5);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg); color:var(--text);}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    padding-bottom:100px;
+    min-height:100vh;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  header{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:8px;
+    background:var(--primary); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:14px; letter-spacing:-0.02em;
+  }
+  .brand-text h1{font-size:15px; font-weight:700; margin:0; letter-spacing:-0.01em;}
+  .brand-text p{font-size:12px; color:var(--text-dim); margin:1px 0 0;}
+  .header-actions{display:flex; align-items:center; gap:8px;}
+
+  /* "Install app" (round 106) — a persistent header button, shown only
+     once the browser confirms this page is actually installable (or, on
+     iOS, always — see the JS below for why), plus a one-time dismissible
+     banner so a first-time visitor can't miss it without it nagging on
+     every later visit. Colors reuse existing tokens; no new palette. */
+  .install-banner{
+    display:none; align-items:center; gap:12px;
+    background:var(--surface-alt); border-bottom:1px solid var(--border);
+    padding:10px 24px;
+  }
+  .install-banner.show{display:flex;}
+  .install-banner-icon{font-size:22px; line-height:1;}
+  .install-banner-text{display:flex; flex-direction:column; gap:1px; flex:1; min-width:0;}
+  .install-banner-text strong{font-size:13.5px;}
+  .install-banner-sub{font-size:12px; color:var(--text-dim);}
+  .install-banner-actions{display:flex; align-items:center; gap:2px;}
+  .install-banner-dismiss{
+    background:none; border:none; cursor:pointer; font-size:16px;
+    color:var(--text-dim); padding:6px 8px; line-height:1; border-radius:6px;
+  }
+  .install-banner-dismiss:hover{color:var(--text);}
+  @media (max-width:480px){
+    .install-banner{padding:10px 14px;}
+    .install-banner-sub{display:none;}
+  }
+  .ios-install-steps{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:10px;}
+  .ios-install-steps li{font-size:13.5px; line-height:1.5;}
+  .btn{
+    font-family:inherit; font-size:13px; font-weight:600; border-radius:7px;
+    padding:9px 14px; cursor:pointer; border:1px solid transparent; white-space:nowrap;
+  }
+  .btn-primary{background:var(--primary); color:var(--on-primary);}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--surface); color:var(--text-dim); border-color:var(--border-strong);}
+  .btn-outline:hover{color:var(--text); border-color:var(--text-dim);}
+  .btn-text{background:none; color:var(--text-dim); text-decoration:none; padding:9px 10px;}
+  .btn-text:hover{color:var(--primary);}
+  .btn:disabled, .btn[disabled]{background:var(--border); color:var(--text-faint); border-color:var(--border); cursor:not-allowed;}
+  .btn:disabled:hover, .btn[disabled]:hover{background:var(--border);}
+  .cta-note{text-align:center; font-size:12px; color:var(--text-dim); margin-top:8px;}
+
+  .sync-bar{
+    font-size:12px; color:var(--text-faint); padding:8px 24px 0; cursor:pointer;
+  }
+  .sync-bar.offline{color:var(--danger);}
+
+  .container{max-width:760px; margin:0 auto; padding:20px 24px 40px;}
+
+  /* ============ Admin announcement banner (round 103) ============
+     Same read-only treatment as the passenger dashboard's copy — see that
+     file's own comment for why rose/pink specifically. */
+  .announcement-banner{background:linear-gradient(135deg, var(--announce-dim), var(--surface) 70%); border:1px solid var(--announce); border-radius:12px; padding:14px 16px; margin:0 0 16px;}
+  .announcement-banner-label{display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--announce);}
+  .announcement-banner-text{margin:5px 0 0; font-size:14.5px; font-weight:600; color:var(--text); line-height:1.45; white-space:pre-wrap;}
+  .announcement-banner-meta{margin:7px 0 0; font-size:11px; color:var(--text-dim);}
+
+  /* ============ "New in More for you" banner (round 115) ============
+     Automatic, not admin-edited — see getMoreForYouUpdateForPublic() in
+     api.php. Shown for 24 hours after the admin publishes any new More
+     for you card, then simply stops being returned by the API, so it
+     disappears from every visitor's next load on its own — no dismiss
+     button needed here (compare the passenger dashboard's copy, which
+     DOES need a dismiss since it's a per-person "seen" state instead). A
+     fresh cyan/teal accent — pink is already the Announcement banner's,
+     and every other hue on this page means something else specific. */
+  .mfy-update-banner{background:linear-gradient(135deg, var(--gift-dim), var(--surface) 70%); border:1px solid var(--gift); border-radius:12px; padding:14px 16px; margin:0 0 16px;}
+  .mfy-update-banner-label{display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--gift);}
+  .mfy-update-banner-text{margin:5px 0 0; font-size:14.5px; font-weight:600; color:var(--text); line-height:1.45;}
+
+  /* Round 152 — static "how this board works" note, public dashboard only.
+     Unlike announcement-banner/mfy-update-banner above, this isn't
+     admin-editable content that appears/disappears (see renderAnnouncement
+     Banner()/renderMoreForYouUpdateBanner() for those) — it's a fixed
+     explanation of the board's own finalize-48h-before behavior (see
+     kc_finalized/ck_finalized and auto_finalize_days in api.php), so it's
+     plain markup below with no JS toggling it. Uses --primary/--primary-dim
+     (the app's own brand blue) rather than the pink/cyan the two banners
+     above already claim, so it reads as calm, permanent information rather
+     than a timely alert.
+  */
+  .info-banner{background:linear-gradient(135deg, var(--primary-dim), var(--surface) 70%); border:1px solid var(--primary); border-radius:12px; padding:14px 16px; margin:0 0 16px; font-size:13.5px; color:var(--text); line-height:1.5;}
+  .info-banner b{color:var(--primary);}
+
+  .section-title{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-dim); margin:0 0 12px;}
+
+  /* Week-strip calendar (round 111) — replaces the old plain stack of
+     trip-cards, one per published day, with a compact row of tappable
+     date cells; the currently-selected day's full breakdown renders below
+     in #dayDetailPanel, reusing the exact same .trip-card/.trip-head/
+     .trip-body markup the old stacked view used, just for one day at a
+     time instead of all of them at once. Horizontally scrollable rather
+     than wrapping — there are only ever a handful of published days, and
+     a single scrollable row reads more like a calendar strip than a grid
+     of unevenly-wrapped cells would on a narrow phone screen. */
+  .week-strip{
+    display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px;
+    margin-bottom:14px; scroll-snap-type:x proximity;
+  }
+  .week-cell{
+    flex:0 0 auto; scroll-snap-align:start; appearance:none;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    min-width:60px; padding:10px 6px; border-radius:10px;
+    background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow);
+    font-family:inherit; cursor:pointer; color:inherit;
+  }
+  .week-cell-day{font-size:10.5px; font-weight:700; letter-spacing:0.04em; color:var(--text-dim);}
+  .week-cell-date{font-size:18px; font-weight:700; line-height:1.1;}
+  .week-cell-dot{width:6px; height:6px; border-radius:50%; background:var(--warning);}
+  .week-cell-dot.confirmed{background:var(--success);}
+  .week-cell-seats{font-size:10px; color:var(--text-dim); font-variant-numeric:tabular-nums;}
+  .week-cell.active{border-color:var(--primary); background:var(--primary-dim);}
+  .week-cell.active .week-cell-day, .week-cell.active .week-cell-date{color:var(--primary);}
+
+  .trip-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .trip-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:14px 18px; border-bottom:1px solid var(--border); flex-wrap:wrap;
+  }
+  .trip-date{font-size:14px; font-weight:700;}
+  .trip-date .d{color:var(--text-dim); font-weight:500; margin-left:6px; font-size:13px;}
+  .trip-time{font-size:12px; color:var(--text-dim);}
+  .badge{
+    font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px;
+    display:inline-flex; align-items:center; gap:5px; letter-spacing:0.02em;
+  }
+  .badge-confirmed{background:var(--success-dim); color:var(--success);}
+  .badge-reviewing{background:var(--warning-dim); color:var(--warning);}
+
+  .trip-body{padding:14px 18px;}
+  .leg-row{display:flex; flex-direction:column; gap:8px;}
+  .leg-row + .leg-row{margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);}
+  .leg-head{display:flex; align-items:center; gap:8px;}
+  .leg-tag{
+    font-size:11px; font-weight:700; letter-spacing:0.03em; padding:3px 8px; border-radius:5px;
+  }
+  .leg-tag.kc{background:var(--primary-dim); color:var(--primary);}
+  .leg-tag.ck{background:var(--accent-ck-dim); color:var(--accent-ck);}
+  .leg-status{font-size:12px; color:var(--text-dim); margin-left:auto;}
+  .leg-status.full{color:var(--danger); font-weight:600;}
+  .leg-status.excess{color:var(--excess); font-weight:600;}
+
+  /* A leg whose trip has actually been driven and ended (see
+     getSchedule()'s kc_ended/ck_ended) gets a flat grey panel instead of
+     blending into the rest of the card, so it's obvious at a glance which
+     legs are done for the day — mirrors the same treatment on the admin's
+     own Board tab. */
+  .leg-row.leg-ended{background:var(--border); border-radius:8px; padding:10px 12px;}
+  .leg-row.leg-ended .leg-tag{background:var(--surface); color:var(--text-dim);}
+  .leg-row.leg-ended .seat-icon.filled{opacity:0.7;}
+  .ended-tag{font-size:10px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:3px 7px; border-radius:5px; background:var(--surface); color:var(--text-dim); margin-left:6px;}
+  /* Whole-trip cancellation (round 95) — same treatment as leg-ended above,
+     danger palette instead of neutral so a cancelled trip reads as
+     something that changed, not just something that's already happened. */
+  .leg-row.leg-cancelled{background:var(--danger-dim); border-radius:8px; padding:10px 12px;}
+  .leg-row.leg-cancelled .leg-tag{background:var(--surface); color:var(--text-dim);}
+  .cancelled-tag{font-size:10px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:3px 7px; border-radius:5px; background:var(--danger); color:#fff; margin-left:6px;}
+  .cancelled-reason{font-size:12px; color:var(--danger); margin:4px 0 0;}
+
+  .seat-icons{display:flex; flex-wrap:wrap; gap:6px;}
+  .seat-icon{
+    width:30px; height:30px; border-radius:8px; background:var(--surface-alt);
+    border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+    color:var(--text-faint);
+  }
+  .seat-icon.filled{background:var(--primary-dim); border-color:var(--primary-dim); color:var(--primary);}
+  .seat-icon.filled.ck-fill{background:var(--accent-ck-dim); border-color:var(--accent-ck-dim); color:var(--accent-ck);}
+  .seat-icon.excess-fill{background:var(--excess-dim); border-color:var(--excess-dim); color:var(--excess);}
+  .seat-icon svg{width:16px; height:16px;}
+  .pending-note{font-size:12px; color:var(--text-dim); font-style:italic;}
+
+  .empty{
+    padding:48px 20px; text-align:center; color:var(--text-dim); font-size:14px;
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  }
+  .empty strong{display:block; color:var(--text); font-size:15px; margin-bottom:4px;}
+
+  .cta-bar{
+    position:fixed; left:0; right:0; bottom:0; background:var(--surface);
+    border-top:1px solid var(--border); padding:12px 24px; display:flex; justify-content:center;
+    box-shadow:0 -2px 8px rgba(15,23,42,0.05); z-index:20;
+  }
+  .cta-bar .btn{width:100%; max-width:712px; padding:13px; font-size:14px;}
+  /* Round 163 — "make the feature banner under the login to request seat
+     button": moved the strip from above the CTA bar to below it, so the
+     CTA bar now sits directly on top of it instead of at the very bottom
+     of the screen. --banner-h matches .feature-banner's own fixed height
+     just below — a plain constant (unlike --cta-h) since the banner's
+     height never varies the way the CTA bar's note text does. */
+  body.has-banner .cta-bar{ bottom:var(--banner-h, 52px); }
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(15,23,42,0.45);
+    display:none; align-items:center; justify-content:center; z-index:60; padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--surface); border-radius:12px; padding:24px;
+    width:100%; max-width:420px; max-height:88vh; overflow-y:auto;
+    box-shadow:0 20px 40px rgba(15,23,42,0.2);
+  }
+  .modal h2{font-size:16px; font-weight:700; margin:0 0 4px;}
+  .modal .sub{font-size:13px; color:var(--text-dim); margin:0 0 18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; background:var(--surface-alt); border:1px solid var(--border-strong); border-radius:7px;
+    padding:9px 11px; color:var(--text); font-size:14px; font-family:inherit; outline:none;
+  }
+  .field input:focus, .field select:focus{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-dim);}
+  .leg-choice{display:flex; gap:10px;}
+  .leg-choice label{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:10px;
+    border-radius:7px; border:1px solid var(--border-strong); background:var(--surface-alt);
+    font-size:13px; font-weight:600; cursor:pointer; color:var(--text-dim);
+  }
+  .leg-choice input:checked + span{color:inherit;}
+  .leg-choice label:has(input:checked).kc-choice{background:var(--primary-dim); border-color:var(--primary); color:var(--primary);}
+  .leg-choice label:has(input:checked).ck-choice{background:var(--accent-ck-dim); border-color:var(--accent-ck); color:var(--accent-ck);}
+  .leg-choice input{width:auto; margin:0;}
+  .leg-choice label span{display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.2;}
+  .leg-time-hint{font-size:10px; font-weight:500; opacity:0.8;}
+  .modal-actions{display:flex; gap:10px; margin-top:18px;}
+  .modal-actions .btn{flex:1;}
+  .form-note{font-size:12px; margin-top:8px;}
+  .form-note.error{color:var(--danger);}
+  .form-note.success{color:var(--success);}
+
+  .chat-fab{position:fixed; right:18px; bottom:88px; width:52px; height:52px; border-radius:50%; background:var(--primary); color:#fff; border:none; font-size:22px; box-shadow:0 6px 16px rgba(29,78,216,0.35); cursor:pointer; z-index:40; display:flex; align-items:center; justify-content:center;}
+  .chat-fab:hover{background:var(--primary-dark);}
+  .chat-panel{position:fixed; right:18px; bottom:150px; width:min(360px, calc(100vw - 36px)); height:min(480px, calc(100vh - 210px)); background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:0 20px 40px rgba(15,23,42,0.22); display:none; flex-direction:column; overflow:hidden; z-index:40;}
+  .chat-panel.open{display:flex;}
+  .chat-panel-head{background:var(--primary); color:#fff; padding:12px 14px; font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:space-between;}
+  .chat-close{background:none; border:none; color:#fff; font-size:20px; line-height:1; cursor:pointer; padding:0 2px;}
+  .chat-messages{flex:1; overflow-y:auto; padding:12px 12px 4px; display:flex; flex-direction:column; gap:8px;}
+  .chat-msg{max-width:82%; padding:8px 11px; border-radius:12px; font-size:13px; line-height:1.5; white-space:pre-line;}
+  .chat-msg.bot{align-self:flex-start; background:var(--surface-alt); border:1px solid var(--border); color:var(--text); border-bottom-left-radius:3px;}
+  .chat-msg.user{align-self:flex-end; background:var(--primary); color:#fff; border-bottom-right-radius:3px;}
+  .chat-msg a{color:inherit; text-decoration:underline;}
+  .chat-chips{display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-top:1px solid var(--border);}
+  .chat-chip{background:var(--surface-alt); border:1px solid var(--border-strong); color:var(--text-dim); font-size:11.5px; font-weight:600; padding:6px 10px; border-radius:14px; cursor:pointer;}
+  .chat-chip:hover{color:var(--primary); border-color:var(--primary);}
+  .chat-input-row{display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--border);}
+  .chat-input-row input{flex:1; background:var(--surface-alt); border:1px solid var(--border-strong); border-radius:20px; padding:9px 14px; font-size:13px; font-family:inherit; color:var(--text);}
+  .chat-input-row input:focus{outline:none; border-color:var(--primary);}
+  .chat-input-row button{width:36px; height:36px; border-radius:50%; background:var(--primary); color:#fff; border:none; font-size:15px; cursor:pointer; flex-shrink:0;}
+  .chat-input-row button:hover{background:var(--primary-dark);}
+  @media (max-width:400px){ .chat-panel{right:10px; bottom:142px; width:calc(100vw - 20px);} .chat-fab{right:10px; bottom:80px;} }
+
+  /* ---------- feature banner strip (round 160) ---------- */
+  /* "public dashboard also can see the Feature Banners" — same
+     admin-managed, auto-rotating strip already on the passenger
+     dashboard (see dashboard.html's own matching comment), now also on
+     the public board. Round 163 moved it from above the fixed "Request a
+     seat" bar (.cta-bar) to below it, at the very bottom of the screen,
+     per the user's own request — .cta-bar shifts up on top of it instead
+     (see body.has-banner .cta-bar above). Hidden entirely until
+     loadFeatureBanners() actually finds at least one enabled banner — a
+     fresh install with none uploaded looks exactly like it did before
+     round 160. */
+  .feature-banner{
+    display:none; position:fixed; left:0; right:0; bottom:0;
+    z-index:19; height:var(--banner-h, 52px); overflow:hidden;
+    background:var(--surface); border-top:1px solid var(--border);
+  }
+  .feature-banner.open{display:block;}
+  .feature-banner-track{display:flex; height:100%; transition:transform 0.5s ease;}
+  .feature-banner-slide{flex:0 0 100%; height:100%; position:relative; display:block; cursor:default;}
+  .feature-banner-slide.is-link{cursor:pointer;}
+  .feature-banner-slide img{width:100%; height:100%; object-fit:cover; display:block;}
+  .feature-banner-caption{
+    position:absolute; left:0; right:0; bottom:0; padding:3px 10px;
+    background:linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0));
+    color:#fff; font-size:10.5px; font-weight:600; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  /* --cta-h is kept in sync with .cta-bar's real rendered height by
+     updateCtaHeightVar() (a ResizeObserver, since that note text's length
+     — and so the bar's height — varies) rather than a guessed constant:
+     .cta-bar's height isn't fixed (its note text can wrap to 2 lines), so
+     a hardcoded pixel value here would either leave a gap or, worse,
+     overlap the "Request a seat" button on a narrower screen or a longer
+     note. The total reserved space at the bottom of the page is the same
+     either way round 163 stacks the CTA bar and the banner (+64px covers
+     the banner's own fixed height plus a little breathing room) — only
+     applied once a banner is actually showing (toggled in
+     loadFeatureBanners()). */
+  body.has-banner{padding-bottom:calc(var(--cta-h, 88px) + 64px);}
+  /* The chat FAB already sits just above .cta-bar — with the banner strip
+     also showing, it needs to clear that too. */
+  body.has-banner .chat-fab{bottom:calc(var(--cta-h, 88px) + 60px);}
+  body.has-banner .chat-panel{bottom:calc(var(--cta-h, 88px) + 122px);}
+
+  /* ---------- launch splash ---------- */
+  /* Shown every time index.html loads (not just first-ever visit) — a
+     brief native-app-style cover while the schedule fetch is in flight,
+     rather than a bare white flash before the header/board paint. Hidden
+     by hideSplash() once the initial schedule+status fetch settles, with
+     a floor so it never flickers and a ceiling so a slow/offline network
+     never leaves it stuck (see SPLASH_MIN_MS/SPLASH_MAX_MS below). */
+  .splash-screen{
+    position:fixed; inset:0; z-index:100;
+    background:var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px;
+    transition:opacity 0.35s ease, visibility 0.35s ease;
+  }
+  .splash-screen.splash-hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .splash-mark{
+    width:60px; height:60px; border-radius:16px;
+    background:var(--primary); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:22px; letter-spacing:-0.02em;
+    box-shadow:var(--shadow);
+  }
+  .splash-name{font-size:16px; font-weight:700; color:var(--text); letter-spacing:-0.01em; margin-top:2px;}
+  .splash-tagline{font-size:12.5px; color:var(--text-dim);}
+  /* Round 146 — the user's own words: "add a caption for the app." A
+     fixed brand motto, not admin-editable content like the announcement
+     banner, so it's plain markup + CSS here rather than a new
+     admin_profile column. Shown once on the splash (every visitor sees
+     this screen briefly on every load) and again, smaller, in the
+     persistent header right below the existing tagline — this is the
+     one page an anonymous visitor actually spends time on, unlike
+     dashboard.html/admin.html's headers which lead with "My Dashboard"/
+     "Admin" rather than the app's own identity. */
+  .splash-motto{font-size:10.5px; color:var(--text-dim); opacity:.85; margin-top:7px; padding:0 24px; text-align:center; line-height:1.45; max-width:280px;}
+  .brand-caption{font-size:9.5px; color:var(--text-dim); opacity:.85; margin:1px 0 0; font-style:italic; line-height:1.3;}
+  .splash-spinner{
+    width:20px; height:20px; border-radius:50%;
+    border:2.5px solid var(--border); border-top-color:var(--primary);
+    animation:splash-spin 0.8s linear infinite;
+    margin-top:8px;
+  }
+  @keyframes splash-spin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){
+    .splash-screen{ transition:none; }
+    .splash-spinner{ animation:none; border-top-color:var(--border); }
+  }
+
+  /* "What's New" splash (round 144) — a full-screen takeover, deliberately
+     heavier than the announcement/mfy banners further down (those sit
+     quietly in the page flow; this is meant to actually be read once).
+     Backdrop click does NOT dismiss it on purpose — only the button does,
+     since "close after reading" was the explicit ask, not "tap anywhere
+     to skip." */
+  .whats-new-overlay{
+    position:fixed; inset:0; z-index:150;
+    background:rgba(8,12,22,0.6);
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .whats-new-overlay.show{ display:flex; }
+  .whats-new-card{
+    background:var(--surface); border-radius:18px; box-shadow:var(--shadow);
+    max-width:420px; width:100%; padding:28px 22px 22px; text-align:center;
+    max-height:88vh; overflow-y:auto;
+    animation:whats-new-pop 0.3s ease;
+  }
+  @keyframes whats-new-pop{ from{ opacity:0; transform:translateY(10px) scale(0.98); } to{ opacity:1; transform:none; } }
+  .whats-new-icon{ font-size:36px; margin-bottom:8px; }
+  .whats-new-title{ font-size:19px; font-weight:800; color:var(--text); margin:0 0 16px; letter-spacing:-0.01em; }
+  .whats-new-list{
+    text-align:left; margin:0 0 16px; padding:0; list-style:none;
+    display:flex; flex-direction:column; gap:10px;
+    counter-reset:whats-new-count;
+  }
+  .whats-new-list li{
+    counter-increment:whats-new-count;
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--bg); border:1px solid var(--border-strong); border-radius:11px;
+    padding:11px 12px; font-size:13.5px; font-weight:600; color:var(--text); line-height:1.42;
+  }
+  .whats-new-list li::before{
+    content:counter(whats-new-count);
+    flex-shrink:0; width:20px; height:20px; margin-top:1px; border-radius:50%;
+    background:var(--primary); color:#fff; font-size:11px; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .whats-new-meta{ font-size:11.5px; color:var(--text-dim); margin:0 0 18px; }
+  @media (prefers-reduced-motion: reduce){
+    .whats-new-card{ animation:none; }
+  }
+
+  /* Screenshot deterrence (round 113) — see dashboard.html's own copy of
+     this comment for the full reasoning; no watermark here since there's
+     no logged-in identity to trace a leak back to on this public,
+     unauthenticated board, just the same blur/hide on tab-switch. */
+  #privacyShield{position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; text-align:center; padding:24px; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); background:rgba(15,23,42,0.6); color:#fff; font-size:14px; font-weight:600;}
+  #privacyShield.show{display:flex;}
+
+  /* Registration banner splash (round 178) — "Can you add this banner
+     starting of the app after skipping this main index page will come."
+     Same full-screen-takeover shape the "What's New" splash above
+     already established (fixed overlay, animated card, dismiss only via
+     a button — not a backdrop click), but image-first (the WhatsApp-
+     shareable registration banner itself) rather than a text list, and
+     shown on every single visit to THIS PUBLIC BOARD by anyone not
+     currently logged in (round 180 — the user's own call: unlike What's
+     New below, this one is a standing pitch to register, not a one-time
+     "here's what changed" notice, so it deliberately does NOT remember
+     "seen it" across visits — see maybeShowRegBanner()'s own comment
+     below). z-index 140, one below What's New's 150, so an admin-pushed
+     What's New splash — a genuinely more urgent "here's what changed" —
+     still wins and shows on top if both would otherwise be live at once. */
+  .reg-banner-overlay{
+    position:fixed; inset:0; z-index:140;
+    background:rgba(8,12,22,0.72);
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .reg-banner-overlay.show{ display:flex; }
+  .reg-banner-card{
+    background:var(--surface); border-radius:18px; box-shadow:var(--shadow);
+    max-width:380px; width:100%; overflow:hidden;
+    max-height:92vh; display:flex; flex-direction:column;
+    animation:whats-new-pop 0.3s ease;
+  }
+  .reg-banner-image-wrap{ width:100%; overflow-y:auto; }
+  .reg-banner-image{ width:100%; display:block; }
+  .reg-banner-actions{ display:flex; flex-direction:column; gap:8px; padding:14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  @media (prefers-reduced-motion: reduce){
+    .reg-banner-card{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="splash-screen" id="splashScreen" aria-hidden="true">
+  <div class="splash-mark">S</div>
+  <div class="splash-name" id="splashName">SMARTY</div>
+  <div class="splash-tagline">Your daily companion</div>
+  <div class="splash-motto">We Follow... United we stand.. Divided we fall</div>
+  <div class="splash-spinner"></div>
+</div>
+
+<!-- "What's New" splash (round 144) — the user's own words: "make a
+     lucrative flash screen for the visitors of the app so they can be
+     aware of the new updates... push by admin every time manually... will
+     stay for any unique visitor until he closes the screen after reading
+     to view public dashboard." Admin-composed and admin-pushed (see the
+     "What's New" card near the top of admin.html's home screen); shown to
+     every visitor of THIS public board whose browser hasn't yet dismissed
+     the current push (tracked in localStorage — a visitor here has no
+     account, so there's nowhere else "already seen this" could live). See
+     renderWhatsNewSplash() below for the full show/dismiss logic. Not
+     shown on a registered passenger's own dashboard — that's a
+     deliberately different surface with its own "New in More for you"
+     nudge already (see mfyUpdateBanner above). -->
+<div class="whats-new-overlay" id="whatsNewOverlay" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+  <div class="whats-new-card">
+    <div class="whats-new-icon" aria-hidden="true">🎉</div>
+    <h2 class="whats-new-title" id="whatsNewTitle">What's New</h2>
+    <ol class="whats-new-list" id="whatsNewList"></ol>
+    <p class="whats-new-meta" id="whatsNewMeta"></p>
+    <button type="button" class="btn btn-primary btn-full" id="whatsNewCloseBtn">Got it — show me the board</button>
+  </div>
+</div>
+
+<!-- Registration banner splash (round 178) — see the CSS block's own
+     comment above for the full reasoning. Shown once per browser to a
+     visitor who isn't already logged in as a passenger (see
+     maybeShowRegBanner() below, hooked in right after the loading splash
+     hides) — "Register now" goes straight to the dashboard's own sign-up
+     flow, "Skip" reveals the public board underneath (already loaded by
+     the time this shows, same as What's New). -->
+<div class="reg-banner-overlay" id="regBannerOverlay" role="dialog" aria-modal="true" aria-labelledby="regBannerImg">
+  <div class="reg-banner-card">
+    <div class="reg-banner-image-wrap">
+      <img class="reg-banner-image" id="regBannerImg" src="./registration-banner.jpg" alt="SMARTY — way more than just a ride. Free daily perks for every registered member: full-length songs, entertainment picks, games zone, daily news, recipe of the day, a Durga Puja pandal guide, weather &amp; AQI, and trending reels. Registration is free — join in under 2 minutes at smartyonline.in/carpool.">
+    </div>
+    <div class="reg-banner-actions">
+      <a class="btn btn-primary btn-full" href="./dashboard.html" id="regBannerRegisterBtn">Register now ▸</a>
+      <button type="button" class="btn btn-text btn-full" id="regBannerSkipBtn">Skip — view today's board</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screenshot deterrence (round 113) — see the CSS block's own comment. -->
+<div id="privacyShield" aria-hidden="true">Content hidden while this tab isn't in view</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">S</div>
+    <div class="brand-text">
+      <h1 id="appNameHeading">SMARTY</h1>
+      <p>Your daily companion</p>
+      <p class="brand-caption">We Follow... United we stand.. Divided we fall</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" id="installBtnHeader" aria-label="Install app" style="display:none;">📲 Install</button>
+    <button class="btn btn-outline" id="themeToggleBtn" aria-label="Toggle dark mode" style="padding:9px 12px;">🌙</button>
+    <a class="btn btn-text" href="./dashboard.html" id="dashLink">My dashboard</a>
+    <a class="btn btn-text" href="#" id="boardLogoutLink" style="display:none;">Log out</a>
+    <a class="btn btn-text" href="./admin.html" id="adminLink">Admin</a>
+  </div>
+</header>
+
+<!-- ============ INSTALL APP (round 106) ============ -->
+<!-- The user's own request: whoever opens this app should be offered a way
+     to download/install it. This is already a fully install-eligible PWA
+     (manifest.php + sw.js + icons), so "install" here means the browser's
+     real Add-to-Home-Screen flow, not a store download — see the JS below
+     (installApp() etc.) for the full reasoning on why, and what happens on
+     iOS, which has no equivalent to Android/Chrome's install prompt. -->
+<div class="install-banner" id="installBanner">
+  <span class="install-banner-icon" aria-hidden="true">📲</span>
+  <div class="install-banner-text">
+    <strong>Install <span id="installBannerAppName">SMARTY</span></strong>
+    <span class="install-banner-sub">One tap for quick access from your home screen — works offline too.</span>
+  </div>
+  <div class="install-banner-actions">
+    <button class="btn btn-primary" id="installBannerBtn" style="padding:8px 14px;">Install</button>
+    <button class="install-banner-dismiss" id="installBannerDismiss" aria-label="Dismiss">✕</button>
+  </div>
+</div>
+
+<p class="sync-bar mono" id="syncStatus">Connecting…</p>
+
+<div class="container">
+  <!-- Admin announcement (round 103) — hidden entirely (see
+       renderAnnouncementBanner()) whenever the admin has nothing posted. -->
+  <div class="announcement-banner" id="announcementBanner" style="display:none;">
+    <span class="announcement-banner-label">📣 Announcement</span>
+    <p class="announcement-banner-text" id="announcementBannerText"></p>
+    <p class="announcement-banner-meta" id="announcementBannerMeta"></p>
+  </div>
+
+  <!-- "New in More for you" (round 115) — hidden entirely (see
+       renderMoreForYouUpdateBanner()) whenever nothing was published in
+       the last 24 hours. -->
+  <div class="mfy-update-banner" id="mfyUpdateBanner" style="display:none;">
+    <span class="mfy-update-banner-label">✨ What's new</span>
+    <p class="mfy-update-banner-text" id="mfyUpdateBannerText"></p>
+  </div>
+
+  <!-- Round 152 — static info note, public dashboard (index.html) only, at
+       the user's own request: explains why a trip's seat counts appear on
+       their own, and points a requester toward logging in to track their
+       own request instead of waiting on this board for it. Reworded round
+       162 to be brief and catchy, leading with the actual point (you don't
+       have to wait) rather than the mechanism (the 48-hour auto-reveal)
+       first. -->
+  <div class="info-banner">
+    <b>Request anytime, no waiting required</b> — this just auto-updates 48 hours before your trip.
+  </div>
+
+  <p class="section-title">Published trips</p>
+  <div id="board"></div>
+</div>
+
+<!-- ============ FEATURE BANNERS (round 160) ============
+     Admin-managed rotating strip. Round 163 moved it below the "Request a
+     seat" bar (.cta-bar), at the very bottom of the screen — see
+     loadFeatureBanners()/renderFeatureBanners() and the matching CSS
+     comment above. Empty/hidden until there's at least one enabled
+     banner to show. -->
+<div class="feature-banner" id="featureBanner">
+  <div class="feature-banner-track" id="featureBannerTrack"></div>
+</div>
+
+<div class="cta-bar">
+  <div style="width:100%; max-width:712px; margin:0 auto;">
+    <button class="btn btn-primary" id="requestBtn" disabled>Request a seat</button>
+    <p class="cta-note" id="ctaNote">Booking has not started for next week yet — check back once the admin publishes it.</p>
+  </div>
+</div>
+
+<!-- iOS has no scripted install prompt (Apple's own restriction, not a bug
+     here) — Safari only offers Add to Home Screen from its own Share sheet,
+     so an iPhone/iPad visitor gets these steps instead of a one-tap button. -->
+<div class="modal-backdrop" id="iosInstallBackdrop">
+  <div class="modal">
+    <h2>Install this app</h2>
+    <p class="sub">Adds a home-screen icon that opens straight into the app — no App Store needed.</p>
+    <ol class="ios-install-steps">
+      <li>Tap the <strong>Share</strong> icon <span class="mono">⬆️</span> in Safari's toolbar (or the browser menu).</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      <li>Tap <strong>Add</strong> in the top corner — that's it.</li>
+    </ol>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="iosInstallCloseBtn" style="flex:1;">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="requestBackdrop">
+  <div class="modal">
+    <h2>Request a seat</h2>
+    <p class="sub" id="reqSub">This goes to the admin to confirm. It won't appear as a booking until it's assigned and the day is finalized.</p>
+    <div class="field">
+      <label for="fTrip">Trip</label>
+      <select id="fTrip"></select>
+    </div>
+    <div class="field">
+      <label>Direction</label>
+      <div class="leg-choice">
+        <label class="kc-choice"><input type="radio" name="reqLeg" value="kc" checked><span>K → C<span class="leg-time-hint mono" id="legTimeKc"></span></span></label>
+        <label class="ck-choice"><input type="radio" name="reqLeg" value="ck"><span>C → K<span class="leg-time-hint mono" id="legTimeCk"></span></span></label>
+      </div>
+    </div>
+    <p class="form-note" id="reqNote"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="cancelRequest">Cancel</button>
+      <button class="btn btn-primary" id="submitRequest">Send request</button>
+    </div>
+  </div>
+</div>
+
+<button class="chat-fab" id="chatFab" aria-label="Ask a question" title="Ask a question">💬</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-panel-head">
+    <span id="chatPanelTitle">Ask SMARTY</span>
+    <button class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-chips" id="chatChips"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask a question…" autocomplete="off">
+    <button id="chatSend" aria-label="Send">➤</button>
+  </div>
+</div>
+
+<script>
+const API = 'api.php';
+const CACHE_KEY = 'kc_carpool_cache_v4';
+// Round 113: was a hardcoded const — now the admin's own "seats per car"
+// setting, sourced from refreshSchedule()'s `max_seats` field (or the
+// offline cache's own copy) and defaulting to 4 until either lands.
+let MAX_SEATS = 4;
+
+// Screenshot deterrence (round 113) — see #privacyShield's own CSS comment.
+document.addEventListener('visibilitychange', () => {
+  document.getElementById('privacyShield').classList.toggle('show', document.hidden);
+});
+window.addEventListener('blur', () => document.getElementById('privacyShield').classList.add('show'));
+window.addEventListener('focus', () => document.getElementById('privacyShield').classList.remove('show'));
+const POLL_MS = 20000;
+const USER_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.418 0-8 2.239-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.761-3.582-5-8-5Z"/></svg>';
+
+let schedule = [];
+let isOnline = true;
+let lastSyncedAt = null;
+let pendingCalls = 0;
+let currentUser = null; // {id, name} once logged in via the dashboard; requesting a seat requires this
+
+// ---------- dark mode toggle ----------
+// The <head> anti-flash script already applied the saved choice before
+// this ran; this just keeps the button's icon in sync and handles clicks.
+function updateThemeToggleIcon(){
+  document.getElementById('themeToggleBtn').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+}
+updateThemeToggleIcon();
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if(isDark){ document.documentElement.removeAttribute('data-theme'); } else { document.documentElement.setAttribute('data-theme', 'dark'); }
+  try{ localStorage.setItem('kc_theme', isDark ? 'light' : 'dark'); }catch(e){}
+  updateThemeToggleIcon();
+});
+
+function cacheLocally(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ schedule, appName, maxSeats: MAX_SEATS })); }catch(e){} }
+function loadCache(){
+  try{ const raw = localStorage.getItem(CACHE_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return null;
+}
+
+// ---------- app name (admin-settable, defaults to "SMARTY") ----------
+let appName = 'SMARTY';
+function applyAppName(name){
+  if(!name || name === appName) return;
+  appName = name;
+  document.title = name;
+  const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if(meta) meta.content = name;
+  const heading = document.getElementById('appNameHeading');
+  if(heading) heading.textContent = name;
+  const chatTitle = document.getElementById('chatPanelTitle');
+  if(chatTitle) chatTitle.textContent = `Ask ${name}`;
+  const splashName = document.getElementById('splashName');
+  if(splashName) splashName.textContent = name;
+  const installName = document.getElementById('installBannerAppName');
+  if(installName) installName.textContent = name;
+}
+
+async function apiCall(action, body){
+  pendingCalls++;
+  updateSyncStatus();
+  try{
+    const opts = body
+      ? { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) }
+      : { method:'GET' };
+    const res = await fetch(`${API}?action=${encodeURIComponent(action)}`, opts);
+    let data = {};
+    try{ data = await res.json(); }catch(e){}
+    if(!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    isOnline = true;
+    return data;
+  }catch(e){
+    isOnline = false;
+    throw e;
+  }finally{
+    pendingCalls--;
+    updateSyncStatus();
+  }
+}
+
+function todayDateStr(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+// The public board only ever shows today and future published days — a day
+// that's already passed has nothing left on it to show or request against.
+// admin.html/dashboard.html handle this by moving a past day into their own
+// "Archived" view once its date slips behind today (see round 68); this
+// page has no equivalent archive to move it into, so a day the admin
+// published is simply dropped from what a visitor sees here once its date
+// has passed, the same way it already stops being requestable elsewhere.
+function filterUpcoming(days){ const today = todayDateStr(); return (days || []).filter(d => d.date >= today); }
+
+// .cta-bar's height isn't fixed (its note text can wrap to 1 or 2 lines
+// depending on what's currently true about booking, and on screen width),
+// so the feature banner and the chat FAB above it — both positioned
+// relative to it — need the real measured height, not a guess. Kept in
+// sync via ResizeObserver so a later ctaNote text change (a normal
+// refreshSchedule() re-render) is picked up automatically.
+function updateCtaHeightVar(){
+  const cta = document.querySelector('.cta-bar');
+  if(!cta) return;
+  document.documentElement.style.setProperty('--cta-h', `${cta.offsetHeight}px`);
+}
+updateCtaHeightVar();
+if(window.ResizeObserver){
+  new ResizeObserver(updateCtaHeightVar).observe(document.querySelector('.cta-bar'));
+} else {
+  window.addEventListener('resize', updateCtaHeightVar);
+}
+
+// ================= FEATURE BANNERS (round 160) =================
+// "public dashboard also can see the Feature Banners" — same behavior as
+// dashboard.html's own copy of this (see that file's matching comment):
+// fetched once per page load, auto-advances every 5s, a tap opens the
+// banner's link (if any) in a new tab rather than navigating away from
+// the board.
+let featureBannerTimer = null;
+let featureBannerIndex = 0;
+let featureBannerCount = 0;
+async function loadFeatureBanners(){
+  try{
+    const data = await apiCall('feature_banners', {});
+    renderFeatureBanners(data.banners || []);
+  }catch(e){
+    // Silent — an admin-managed nice-to-have shouldn't surface an error
+    // banner of its own if it fails to load; the strip just stays hidden.
+  }
+}
+function renderFeatureBanners(banners){
+  const wrap = document.getElementById('featureBanner');
+  const track = document.getElementById('featureBannerTrack');
+  if(featureBannerTimer){ clearInterval(featureBannerTimer); featureBannerTimer = null; }
+  if(!banners.length){
+    wrap.classList.remove('open');
+    document.body.classList.remove('has-banner');
+    track.innerHTML = '';
+    return;
+  }
+  featureBannerCount = banners.length;
+  featureBannerIndex = 0;
+  track.innerHTML = banners.map(b => {
+    const hasLink = !!(b.link_url && /^https?:\/\//i.test(b.link_url));
+    const img = `<img src="${escapeHtml(b.image_path)}" alt="${escapeHtml(b.title || '')}">`;
+    const caption = b.title ? `<span class="feature-banner-caption">${escapeHtml(b.title)}</span>` : '';
+    return hasLink
+      ? `<a class="feature-banner-slide is-link" href="${escapeHtml(b.link_url)}" target="_blank" rel="noopener">${img}${caption}</a>`
+      : `<div class="feature-banner-slide">${img}${caption}</div>`;
+  }).join('');
+  wrap.classList.add('open');
+  document.body.classList.add('has-banner');
+  if(banners.length > 1){
+    featureBannerTimer = setInterval(() => {
+      featureBannerIndex = (featureBannerIndex + 1) % featureBannerCount;
+      track.style.transform = `translateX(-${featureBannerIndex * 100}%)`;
+    }, 5000);
+  }
+}
+
+async function refreshSchedule(){
+  try{
+    const data = await apiCall('schedule');
+    schedule = filterUpcoming(data.days);
+    MAX_SEATS = data.max_seats || 4;
+    applyAppName(data.app_name);
+    renderAnnouncementBanner(data.announcement || null);
+    renderMoreForYouUpdateBanner(data.more_for_you_update || null);
+    renderWhatsNewSplash(data.whats_new || null);
+    lastSyncedAt = new Date();
+    cacheLocally();
+  }catch(e){
+    const cached = loadCache();
+    if(cached){
+      schedule = filterUpcoming(cached.schedule || []);
+      MAX_SEATS = cached.maxSeats || 4;
+      applyAppName(cached.appName);
+    }
+    // Not cached (round 103) — a stale admin announcement shown while
+    // offline could easily be wrong or outdated by the time the connection
+    // comes back, so this simply hides it rather than risk showing
+    // something no longer true. Same reasoning for the "New in More for
+    // you" banner (round 115) and the "What's New" splash (round 144)
+    // just below — a first impression is worth getting right, not fast.
+    renderAnnouncementBanner(null);
+    renderMoreForYouUpdateBanner(null);
+  }
+  render();
+}
+// Admin announcement (round 103) — read-only; null whenever the admin
+// hasn't posted one (or has cleared it), in which case the banner is
+// simply absent rather than shown empty.
+function renderAnnouncementBanner(announcement){
+  const banner = document.getElementById('announcementBanner');
+  if(!announcement || !announcement.text){ banner.style.display = 'none'; return; }
+  document.getElementById('announcementBannerText').textContent = announcement.text;
+  document.getElementById('announcementBannerMeta').textContent = formatAnnouncementUpdated(announcement.updated_at);
+  banner.style.display = 'block';
+}
+function formatAnnouncementUpdated(fetchedAt){
+  if(!fetchedAt) return '';
+  const d = new Date(fetchedAt.replace(' ', 'T'));
+  if(isNaN(d.getTime())) return '';
+  return `Posted ${d.toLocaleDateString('en-IN', { day:'numeric', month:'short' })}, ${d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' })}`;
+}
+// "New in More for you" (round 115) — automatic, not admin-edited; the
+// server (getMoreForYouUpdateForPublic()) already only returns this for
+// 24 hours after it was posted, so there's nothing to expire client-side
+// here — it's simply present or absent on each refresh.
+function renderMoreForYouUpdateBanner(update){
+  const banner = document.getElementById('mfyUpdateBanner');
+  if(!update || !update.text){ banner.style.display = 'none'; return; }
+  document.getElementById('mfyUpdateBannerText').textContent = update.text;
+  banner.style.display = 'block';
+}
+
+// "What's New" splash (round 144) — admin-pushed, version-numbered (see
+// getWhatsNewSplash()/whats_new_push in api.php). A visitor's own browser
+// remembers the highest version it has ever closed; a fresh push (a
+// higher version number) shows again even to someone who dismissed an
+// older one, while re-opening the board after dismissing the CURRENT
+// version never shows it again — exactly the "stays until they close it"
+// behavior asked for, per visitor/device rather than per account, since
+// an anonymous board visitor has no account for the server to remember
+// this against.
+const WHATS_NEW_SEEN_KEY = 'kc_whats_new_seen_version';
+function getWhatsNewSeenVersion(){
+  try{ return parseInt(localStorage.getItem(WHATS_NEW_SEEN_KEY), 10) || 0; }
+  catch(e){ return 0; } // private browsing / storage blocked — falls back to "always show," the safer direction
+}
+function markWhatsNewSeen(version){
+  try{ localStorage.setItem(WHATS_NEW_SEEN_KEY, String(version)); }catch(e){}
+}
+function formatWhatsNewPushed(pushedAt){
+  if(!pushedAt) return '';
+  const d = new Date(pushedAt.replace(' ', 'T'));
+  if(isNaN(d.getTime())) return '';
+  return `Updated ${d.toLocaleDateString('en-IN', { day:'numeric', month:'short' })}`;
+}
+function renderWhatsNewSplash(whatsNew){
+  const overlay = document.getElementById('whatsNewOverlay');
+  if(!whatsNew || !whatsNew.points || !whatsNew.points.length || whatsNew.version <= getWhatsNewSeenVersion()){
+    overlay.classList.remove('show');
+    return;
+  }
+  document.getElementById('whatsNewTitle').textContent = whatsNew.title || "What's New";
+  document.getElementById('whatsNewList').innerHTML = whatsNew.points.map(p => `<li>${escapeHtml(p)}</li>`).join('');
+  document.getElementById('whatsNewMeta').textContent = formatWhatsNewPushed(whatsNew.pushed_at);
+  overlay.dataset.version = whatsNew.version;
+  overlay.classList.add('show');
+}
+document.getElementById('whatsNewCloseBtn').addEventListener('click', () => {
+  const overlay = document.getElementById('whatsNewOverlay');
+  markWhatsNewSeen(parseInt(overlay.dataset.version, 10) || 0);
+  overlay.classList.remove('show');
+});
+
+// ---------- Registration banner splash (round 178) ----------
+// Same per-browser "seen it, don't show again" shape What's New already
+// uses (localStorage — an anonymous board visitor has no account for the
+// server to remember this against), but its own separate key so
+// dismissing one splash never silently dismisses the other. Its own
+// version number, bumped whenever the banner image itself materially
+// changes (this round: the Durga Puja Guide/Essentials/Reels refresh),
+// so a returning visitor who already dismissed an older banner sees the
+// refreshed one once — no longer version-gated or "seen it, don't show
+// again" like What's New's own WHATS_NEW_SEEN_KEY: round 180 changed this
+// on the user's own explicit instruction to show on every single visit to
+// this public board for as long as the visitor isn't logged in, precisely
+// because the whole point is to keep pitching registration to someone who
+// hasn't joined yet — a one-time-then-never-again dismissal would work
+// against that. The only thing that ever hides it now is currentUser
+// being set (see maybeShowRegBanner() below) or the visitor tapping
+// Skip/Register for *this* page view (dismissRegBanner() below) — neither
+// persists across a fresh visit.
+// Called right after the loading splash hides (see the launch-splash-
+// timing block below) — by then loadMyStatus() has already resolved and
+// set currentUser, so a passenger who's already logged in on this
+// browser never sees a "come register" pitch aimed at first-time
+// visitors.
+function maybeShowRegBanner(){
+  const overlay = document.getElementById('regBannerOverlay');
+  if(!overlay) return;
+  if(currentUser) return;
+  overlay.classList.add('show');
+}
+function dismissRegBanner(){
+  const overlay = document.getElementById('regBannerOverlay');
+  if(overlay) overlay.classList.remove('show');
+}
+document.getElementById('regBannerSkipBtn').addEventListener('click', dismissRegBanner);
+document.getElementById('regBannerRegisterBtn').addEventListener('click', dismissRegBanner);
+
+function updateSyncStatus(){
+  const el = document.getElementById('syncStatus');
+  if(!el) return;
+  if(pendingCalls > 0){ el.textContent = 'Syncing…'; el.classList.remove('offline'); return; }
+  if(!isOnline){ el.textContent = 'Offline — showing last synced data. Tap to retry.'; el.classList.add('offline'); return; }
+  el.classList.remove('offline');
+  el.textContent = lastSyncedAt ? `Synced ${lastSyncedAt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} · tap to refresh` : '';
+}
+
+function dayName(dateStr){ return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', { weekday:'long' }); }
+function shortDate(dateStr){ return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-GB', { day:'2-digit', month:'short' }); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function seatIconsHtml(count, legClass){
+  if(!count) return `<p class="pending-note">No confirmed seats on this leg.</p>`;
+  // Round 157 — the user's own report: this public board was showing an
+  // "extra" seat count past capacity instead of just "Full." A leg going
+  // over MAX_SEATS (the admin lowering the seat limit after seats were
+  // already confirmed, say) is an internal scheduling detail, not
+  // something a rider deciding whether to request a seat needs to see —
+  // capped at MAX_SEATS here so the icon row never runs longer than a
+  // normal full leg's does.
+  const shown = Math.min(count, MAX_SEATS);
+  let html = '<div class="seat-icons">';
+  for(let i = 0; i < shown; i++){
+    html += `<span class="seat-icon filled ${legClass === 'ck' ? 'ck-fill' : ''}" title="Seat ${i+1}">${USER_ICON}</span>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function updateRequestAvailability(){
+  const btn = document.getElementById('requestBtn');
+  const note = document.getElementById('ctaNote');
+  const open = schedule.length > 0;
+  if(!open){
+    btn.disabled = true;
+    btn.textContent = 'Request a seat';
+    note.textContent = 'Booking has not started for next week yet — check back once the admin publishes it.';
+    note.style.display = 'block';
+    return;
+  }
+  if(!currentUser){
+    btn.disabled = false;
+    btn.textContent = 'Log in to request a seat';
+    // Round 161 — the button label itself already says "Log in to request
+    // a seat", and tapping it already goes straight to dashboard.html (see
+    // the requestBtn click handler below), so this note was just repeating
+    // the same thing a second time right underneath it. Removed rather
+    // than reworded.
+    note.style.display = 'none';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = 'Request a seat';
+  note.style.display = 'none';
+}
+
+function legStatusText(count){
+  // Round 157 — see seatIconsHtml()'s own comment just above: a leg over
+  // capacity now reads exactly like an ordinary full one to the public
+  // ("4/4 · full"), not "5/4 · 1 extra" — the admin's own Board still shows
+  // the real, uncapped count, this only simplifies what riders see here.
+  if(count >= MAX_SEATS) return { cls: 'full', text: `${MAX_SEATS}/${MAX_SEATS} · full` };
+  return { cls: '', text: `${count}/${MAX_SEATS} seats confirmed` };
+}
+
+// Which published date's detail is showing below the week-strip — kept
+// across re-renders (e.g. a schedule poll picking up a new confirmation)
+// so an open day doesn't jump shut just because the data refreshed; only
+// reset if that date is no longer published at all.
+let selectedBoardDate = null;
+
+// Round 152 — a day's two legs finalize independently now (see
+// kc_finalized/ck_finalized from getSchedule() in api.php), so the single
+// whole-day "Confirmed"/"Reviewing requests" badge and body block split
+// into one of each per leg — each leg-row shows its own state exactly the
+// way it already shows its own cancelled/ended state.
+function legDetailHtml(day, leg, tagLabel){
+  const cancelled = day[leg + '_cancelled'];
+  const ended = day[leg + '_ended'];
+  const finalized = day[leg + '_finalized'];
+  const cancelReason = day[leg + '_cancel_reason'];
+  const count = day[leg + '_count'] || 0;
+  const statusBadge = cancelled
+    ? ''
+    : finalized
+      ? `<span class="leg-status mono ${legStatusText(count).cls}">${legStatusText(count).text}</span>`
+      : `<span class="badge badge-reviewing">Reviewing</span>`;
+  return `
+    <div class="leg-row${cancelled ? ' leg-cancelled' : ended ? ' leg-ended' : ''}">
+      <div class="leg-head">
+        <span class="leg-tag ${leg}">${tagLabel}</span>
+        ${statusBadge}
+        ${cancelled ? `<span class="cancelled-tag">Cancelled</span>` : ended ? `<span class="ended-tag">Ended</span>` : ''}
+      </div>
+      ${cancelled
+        ? (cancelReason ? `<p class="cancelled-reason">${escapeHtml(cancelReason)}</p>` : '')
+        : finalized
+          ? seatIconsHtml(count, leg)
+          : `<p class="pending-note">Requests are still being reviewed for this leg. The confirmed list appears here once the admin finalizes it.</p>`}
+    </div>
+  `;
+}
+function tripDetailHtml(day){
+  return `
+    <div class="trip-card">
+      <div class="trip-head">
+        <div><span class="trip-date">${dayName(day.date)}<span class="d">${shortDate(day.date)}</span></span></div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="trip-time mono">K→C ${escapeHtml(day.kc_time)}</span>
+          <span class="trip-time mono">C→K ${escapeHtml(day.ck_time)}</span>
+        </div>
+      </div>
+      <div class="trip-body">
+        ${legDetailHtml(day, 'kc', 'K → C')}
+        ${legDetailHtml(day, 'ck', 'C → K')}
+      </div>
+    </div>
+  `;
+}
+
+function weekCellHtml(day, isActive){
+  // Cancelled legs never count toward the little seat total shown on the
+  // cell itself — matches how the detail panel already treats a
+  // cancelled leg as having nothing to show.
+  const kcCount = day.kc_cancelled ? 0 : (day.kc_count || 0);
+  const ckCount = day.ck_cancelled ? 0 : (day.ck_count || 0);
+  return `
+    <button type="button" class="week-cell${isActive ? ' active' : ''}" data-date="${day.date}">
+      <span class="week-cell-day">${dayName(day.date).slice(0, 3).toUpperCase()}</span>
+      <span class="week-cell-date">${new Date(day.date + 'T00:00:00').getDate()}</span>
+      <span class="week-cell-dot${(day.kc_finalized || day.ck_finalized) ? ' confirmed' : ''}"></span>
+      ${(day.kc_finalized || day.ck_finalized) ? `<span class="week-cell-seats">${kcCount}+${ckCount}</span>` : ''}
+    </button>
+  `;
+}
+
+// Week-strip calendar (round 111, at the user's own request — "public
+// dashboard can it be calendar view?"). Replaces the old plain stack of
+// one trip-card per published day with a compact, horizontally scrollable
+// row of date cells; tapping one expands its full breakdown in place in
+// the panel just below the strip, reusing the exact same trip-card markup
+// the old stacked view used for one day at a time — same information as
+// before, just navigated day-by-day instead of scrolled through.
+function render(){
+  const board = document.getElementById('board');
+  updateRequestAvailability();
+  if(!schedule.length){
+    selectedBoardDate = null;
+    board.innerHTML = `<div class="empty"><strong>Booking has not started for next week</strong>The admin hasn't published dates yet — check back soon.</div>`;
+    return;
+  }
+  const sorted = [...schedule].sort((a,b)=>a.date.localeCompare(b.date));
+  const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+  if(!selectedBoardDate || !sorted.some(d => d.date === selectedBoardDate)){
+    selectedBoardDate = (sorted.find(d => d.date === todayStr) || sorted[0]).date;
+  }
+  board.innerHTML = `
+    <div class="week-strip" id="weekStrip">
+      ${sorted.map(day => weekCellHtml(day, day.date === selectedBoardDate)).join('')}
+    </div>
+    <div id="dayDetailPanel"></div>
+  `;
+  document.getElementById('dayDetailPanel').innerHTML = tripDetailHtml(sorted.find(d => d.date === selectedBoardDate));
+  document.querySelectorAll('.week-cell').forEach(cell => {
+    cell.addEventListener('click', () => {
+      if(cell.dataset.date === selectedBoardDate) return;
+      selectedBoardDate = cell.dataset.date;
+      document.querySelectorAll('.week-cell').forEach(c => c.classList.toggle('active', c.dataset.date === selectedBoardDate));
+      document.getElementById('dayDetailPanel').innerHTML = tripDetailHtml(sorted.find(d => d.date === selectedBoardDate));
+    });
+  });
+}
+
+// ---------- login status (requesting a seat requires a logged-in account) ----------
+async function loadMyStatus(){
+  try{
+    const data = await apiCall('my_status');
+    currentUser = data.loggedIn ? data.user : null;
+  }catch(e){
+    currentUser = null;
+  }
+  const dashLink = document.getElementById('dashLink');
+  if(dashLink) dashLink.textContent = currentUser ? `Hi, ${currentUser.name.split(' ')[0]}` : 'My dashboard';
+  const logoutLink = document.getElementById('boardLogoutLink');
+  if(logoutLink) logoutLink.style.display = currentUser ? '' : 'none';
+  // A logged-in passenger has no reason to be offered a way into the admin
+  // app from this same header — hidden the moment a passenger session is
+  // detected, back the moment they log out. This is purely a navigation
+  // convenience: admin.html gates itself with its own separate admin
+  // login regardless of whether this link is shown, so hiding it here
+  // isn't a security boundary, just decluttering what a logged-in
+  // passenger sees.
+  const adminLink = document.getElementById('adminLink');
+  if(adminLink) adminLink.style.display = currentUser ? 'none' : '';
+  updateRequestAvailability();
+}
+
+document.getElementById('boardLogoutLink').addEventListener('click', async (e) => {
+  e.preventDefault();
+  try{ await apiCall('my_logout'); }catch(err){}
+  currentUser = null;
+  await loadMyStatus();
+});
+
+// ---------- request a seat ----------
+function populateTripSelect(){
+  const sel = document.getElementById('fTrip');
+  const sorted = [...schedule].sort((a,b)=>a.date.localeCompare(b.date));
+  sel.innerHTML = sorted.length
+    ? sorted.map(d => `<option value="${d.date}">${dayName(d.date)}, ${shortDate(d.date)}</option>`).join('')
+    : `<option value="">No published trips yet</option>`;
+  updateLegTimeHints();
+}
+function updateLegTimeHints(){
+  const date = document.getElementById('fTrip').value;
+  const day = schedule.find(d => d.date === date);
+  document.getElementById('legTimeKc').textContent = day ? day.kc_time : '';
+  document.getElementById('legTimeCk').textContent = day ? day.ck_time : '';
+}
+document.getElementById('fTrip').addEventListener('change', updateLegTimeHints);
+
+document.getElementById('requestBtn').addEventListener('click', () => {
+  if(!schedule.length) return;
+  if(!currentUser){ window.location.href = './dashboard.html'; return; }
+  // Round 187 — this page has no other idea account types exist (it never
+  // needed to, until now): a currentUser here just meant "someone's
+  // logged in." An Entertainment-only account reaching this board at all
+  // shouldn't have been possible after this round's other changes (the
+  // dashboard link here is now hidden for that account type), but this is
+  // the same page a bookmark, browser history, or a stale cached copy
+  // could still land one on — api.php's my_request_create refuses the
+  // request regardless either way, this just explains why up front
+  // instead of letting them fill out the whole form first.
+  if(currentUser.account_type === 'entertainment'){
+    window.alert("Your account is registered for Entertainment only, so ride requests aren't available — open My dashboard for games, music, news & more.");
+    return;
+  }
+  document.getElementById('reqNote').textContent = '';
+  document.getElementById('reqNote').className = 'form-note';
+  document.getElementById('reqSub').textContent = `Requesting as ${currentUser.name}. This goes to the admin to confirm — it won't appear as a booking until it's assigned and the day is finalized.`;
+  populateTripSelect();
+  document.getElementById('requestBackdrop').classList.add('open');
+});
+document.getElementById('cancelRequest').addEventListener('click', () => document.getElementById('requestBackdrop').classList.remove('open'));
+document.getElementById('requestBackdrop').addEventListener('click', e => { if(e.target.id === 'requestBackdrop') document.getElementById('requestBackdrop').classList.remove('open'); });
+document.getElementById('submitRequest').addEventListener('click', async () => {
+  const note = document.getElementById('reqNote');
+  const date = document.getElementById('fTrip').value;
+  const leg = document.querySelector('input[name="reqLeg"]:checked').value;
+  if(!currentUser){ note.textContent = 'Please log in first.'; note.className = 'form-note error'; return; }
+  if(!date){ note.textContent = 'No published trip to request against yet.'; note.className = 'form-note error'; return; }
+  try{
+    await apiCall('my_request_create', { date, leg });
+    note.textContent = 'Request sent — the admin will confirm it.';
+    note.className = 'form-note success';
+    setTimeout(() => document.getElementById('requestBackdrop').classList.remove('open'), 1200);
+  }catch(e){
+    note.textContent = e.message || 'Could not send the request — check connection.';
+    note.className = 'form-note error';
+  }
+});
+
+// Export moved to the admin page (admin-only now) — see admin.html.
+
+document.getElementById('syncStatus').addEventListener('click', () => refreshSchedule());
+
+// ---------- FAQ + live-status chatbot (public board — no live AI/API) ----------
+const GUIDE_LINK = './passenger-guide.html';
+
+function parseDateFromChatText(t){
+  const today = new Date();
+  const toStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if(/\btoday\b/.test(t)) return toStr(today);
+  if(/\btomorrow\b/.test(t)){ const d = new Date(today); d.setDate(d.getDate() + 1); return toStr(d); }
+  const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  for(let i = 0; i < 7; i++){
+    if(t.includes(weekdays[i])){
+      const diff = (i - today.getDay() + 7) % 7;
+      const d = new Date(today); d.setDate(d.getDate() + diff);
+      return toStr(d);
+    }
+  }
+  return null;
+}
+
+function chatLegSeatText(label, count){
+  // Round 157 — same simplification as legStatusText() above, so the chat
+  // widget's own answer never contradicts what the schedule card itself
+  // now shows for the same leg.
+  if(count >= MAX_SEATS) return `${label} full`;
+  return `${label} ${MAX_SEATS - count} left`;
+}
+function chatSeatLine(day){
+  // Round 152 — each leg reports its own finalize state now, not one
+  // combined flag for the whole day.
+  const kcText = day.kc_finalized ? chatLegSeatText('K→C', day.kc_count || 0) : 'K→C still being reviewed';
+  const ckText = day.ck_finalized ? chatLegSeatText('C→K', day.ck_count || 0) : 'C→K still being reviewed';
+  return `${dayName(day.date)}, ${shortDate(day.date)}: ${kcText} · ${ckText}`;
+}
+function chatSeatAvailabilityReply(t){
+  const targetDate = parseDateFromChatText(t);
+  if(targetDate){
+    const day = schedule.find(d => d.date === targetDate);
+    if(!day) return `I don't see a published trip for ${dayName(targetDate)}, ${shortDate(targetDate)}.`;
+    return chatSeatLine(day);
+  }
+  const upcoming = [...schedule].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+  if(!upcoming.length) return `No published trips right now — check back soon.`;
+  return upcoming.map(chatSeatLine).join('\n');
+}
+function chatPersonalReply(){
+  if(currentUser) return `That's specific to your account — open "My dashboard" above (or the chat there) to see your requests, ride times, and travel partner contact.`;
+  return `That's specific to your account. Log in first — tap "My dashboard" above — then ask there, or open the dashboard chat once you're signed in.`;
+}
+function chatHowToReply(){
+  return `Quick steps:\n1. Tap "My dashboard" above and create your account with your WhatsApp number\n2. Come back here to see published trips\n3. Tap "Request a seat", pick your day(s) and direction, then send\n4. The admin reviews and confirms your seat\n5. Once confirmed, it shows on your dashboard\n\nFull guide: ${GUIDE_LINK}`;
+}
+function chatLoginReply(){
+  return `Tap "My dashboard" at the top of this page — you can create an account or log in there with your WhatsApp number.`;
+}
+function chatGreetingReply(){
+  const first = currentUser && currentUser.name ? currentUser.name.split(' ')[0] : '';
+  return `Hi${first ? ' ' + first : ''}! I can help with seat availability on published trips, or how to use the app. For your own requests or travel partner contact, log in to your dashboard.`;
+}
+function chatFallbackReply(){
+  return `I didn't quite catch that. Try asking about seat availability or how to use the app — or open the full guide: ${GUIDE_LINK}`;
+}
+
+const CHAT_INTENTS = [
+  { id: 'personal', test: t => /\b(my ride|my trip|my request|my status|am i confirmed|is my seat)\b|who.?s driving|driver.?s contact|\bdriver\b|\btravel partner\b|travel partner.?s contact/.test(t), reply: chatPersonalReply },
+  { id: 'login', test: t => /log ?in|sign ?up|register|\baccount\b/.test(t), reply: chatLoginReply },
+  { id: 'howto', test: t => /how do i|how does this work|how to (request|use|sign|register|book)|\bhelp\b/.test(t), reply: chatHowToReply },
+  { id: 'seats', test: t => /seat|availab|\bopen\b|\bfree\b|\bspot\b|\broom\b/.test(t), reply: chatSeatAvailabilityReply },
+  { id: 'greeting', test: t => /\b(hi|hello|hey)\b/.test(t), reply: chatGreetingReply },
+];
+
+function answerChat(text){
+  const t = text.toLowerCase();
+  for(const intent of CHAT_INTENTS){
+    if(intent.test(t)) return intent.reply(t);
+  }
+  return chatFallbackReply();
+}
+
+function appendChatMessage(text, sender){
+  const wrap = document.getElementById('chatMessages');
+  const el = document.createElement('div');
+  el.className = `chat-msg ${sender}`;
+  el.textContent = text;
+  wrap.appendChild(el);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+const CHAT_CHIPS = ['Seat availability', 'How it works', 'Log in / sign up'];
+function renderChatChips(){
+  document.getElementById('chatChips').innerHTML = CHAT_CHIPS.map(c => `<button type="button" class="chat-chip">${escapeHtml(c)}</button>`).join('');
+  document.querySelectorAll('.chat-chip').forEach(btn => {
+    btn.addEventListener('click', () => sendChatMessage(btn.textContent));
+  });
+}
+function sendChatMessage(text){
+  const trimmed = text.trim();
+  if(!trimmed) return;
+  appendChatMessage(trimmed, 'user');
+  appendChatMessage(answerChat(trimmed), 'bot');
+}
+
+let chatOpened = false;
+document.getElementById('chatFab').addEventListener('click', () => {
+  document.getElementById('chatPanel').classList.add('open');
+  if(!chatOpened){
+    chatOpened = true;
+    renderChatChips();
+    appendChatMessage(`Hi! Ask me about seat availability on published trips, or how the app works. This is a scripted helper, not a live AI. For your own requests, log in to your dashboard first.`, 'bot');
+  }
+  document.getElementById('chatInput').focus();
+});
+document.getElementById('chatClose').addEventListener('click', () => {
+  document.getElementById('chatPanel').classList.remove('open');
+});
+document.getElementById('chatSend').addEventListener('click', () => {
+  const input = document.getElementById('chatInput');
+  sendChatMessage(input.value);
+  input.value = '';
+});
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    document.getElementById('chatSend').click();
+  }
+});
+
+// ---------- launch splash timing ----------
+// Held for at least SPLASH_MIN_MS (so it never just flickers) and released
+// as soon as the first schedule+login-status fetch settles — but never
+// held past SPLASH_MAX_MS, so a slow or offline connection still lets the
+// visitor into the (offline-cached) board instead of staring at the logo.
+const SPLASH_MIN_MS = 1400;
+const SPLASH_MAX_MS = 3000;
+const splashStartedAt = Date.now();
+function hideSplash(){
+  const splash = document.getElementById('splashScreen');
+  if(!splash) return;
+  splash.classList.add('splash-hide');
+  setTimeout(() => splash.remove(), 400);
+}
+const initialLoad = Promise.all([loadMyStatus(), refreshSchedule()]);
+// Not part of initialLoad — a slow/failed banner fetch shouldn't hold up
+// the splash screen or anything else on this page.
+loadFeatureBanners();
+Promise.race([
+  initialLoad.catch(() => {}),
+  new Promise(resolve => setTimeout(resolve, SPLASH_MAX_MS))
+]).then(() => {
+  const remaining = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashStartedAt));
+  setTimeout(() => {
+    hideSplash();
+    // Round 178 — the registration banner comes up right after the
+    // loading splash, on top of the public board (already loaded
+    // underneath by this point, same as What's New). If an admin-pushed
+    // What's New splash is ALSO live, renderWhatsNewSplash() above has
+    // already run by now (it's driven by the same initialLoad fetch) and
+    // will have added .show to its own overlay — this still shows the
+    // registration banner underneath it (lower z-index), so Skip/closing
+    // What's New first reveals the registration banner next rather than
+    // both racing to show at once.
+    maybeShowRegBanner();
+  }, remaining);
+});
+
+setInterval(() => {
+  if(document.hidden) return;
+  if(document.querySelector('.modal-backdrop.open')) return;
+  refreshSchedule();
+}, POLL_MS);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) refreshSchedule(); });
+
+if ('serviceWorker' in navigator) {
+  // Round 185 — every comment in sw.js's own CACHE_VERSION history is the
+  // same story: a code change ships, the cache version gets bumped
+  // correctly, and someone still sees the old content because their
+  // browser hadn't rechecked sw.js on its own yet (browsers throttle
+  // that check, sometimes to once a day) — most recently the SMARTY
+  // rebrand still showing "KC" on a splash screen that had been open
+  // since before the change shipped. reg.update() forces that check
+  // right away instead of waiting for the browser's own schedule, and
+  // reloading once a new service worker actually takes over (not on the
+  // very first-ever install — hadController guards that) means "leave
+  // the app open, come back later" now self-heals instead of needing a
+  // full close-and-reopen.
+  const hadController = !!navigator.serviceWorker.controller;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) location.reload();
+  });
+}
+
+// ---------- "Install app" (round 106) ----------
+// The user's own request, verbatim: "create android and ios apk to
+// download the app and when anyone who will open the carpool app he will
+// be given the option to download app." This app already qualifies as a
+// fully installable PWA (manifest.php + sw.js + real icons — nothing new
+// needed there); what was actually missing was any visible way to trigger
+// that install. Android/Chrome fires 'beforeinstallprompt' the moment a
+// page qualifies — that event is intercepted and stashed so it can be
+// replayed on demand from either the header button or the banner below,
+// instead of Chrome's own unstyled mini-infobar. iOS Safari never fires
+// that event at all (a deliberate Apple restriction, not a bug or gap
+// here) — Safari only exposes Add to Home Screen from its own Share
+// sheet, which no page can trigger programmatically — so iOS gets the
+// same button/banner, just leading to on-screen instructions instead of a
+// native prompt. Either way, nothing shows once the app is already
+// running installed (checked via display-mode/navigator.standalone) —
+// there'd be nothing useful to offer.
+let deferredInstallPrompt = null;
+const INSTALL_DISMISS_KEY = 'kc_install_dismissed_at';
+const INSTALL_DISMISS_DAYS = 14;
+
+function isRunningInstalled(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function isIOS(){
+  // iPadOS 13+ reports as "MacIntel" with touch support — the standard way
+  // to tell it apart from an actual Mac.
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function recentlyDismissedInstall(){
+  try{
+    const t = localStorage.getItem(INSTALL_DISMISS_KEY);
+    return !!t && (Date.now() - parseInt(t, 10)) < INSTALL_DISMISS_DAYS * 24 * 60 * 60 * 1000;
+  }catch(e){ return false; }
+}
+
+function showInstallUi(){
+  if(isRunningInstalled()) return;
+  document.getElementById('installBtnHeader').style.display = 'inline-flex';
+  if(!recentlyDismissedInstall()) document.getElementById('installBanner').classList.add('show');
+}
+function hideInstallUi(){
+  document.getElementById('installBanner').classList.remove('show');
+  document.getElementById('installBtnHeader').style.display = 'none';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  showInstallUi();
+});
+// Install tracking (round 110) — see dashboard.html's own copy of this
+// block for the full reasoning, same logic duplicated per this app's
+// existing convention. Feeds the admin's new App Analytics tab (total
+// installs + who/when, when a passenger happens to already be logged in
+// at the moment they install) — see log_install in api.php.
+function logInstallOnce(source){
+  try{
+    if(localStorage.getItem('kc_install_logged')) return;
+    localStorage.setItem('kc_install_logged', '1');
+  }catch(e){}
+  const platform = isIOS() ? 'ios' : (/android/i.test(navigator.userAgent) ? 'android' : 'desktop');
+  apiCall('log_install', { platform, source }).catch(() => {});
+}
+window.addEventListener('appinstalled', () => { hideInstallUi(); logInstallOnce('prompt'); });
+
+// iOS never fires beforeinstallprompt at all, so there's no event to wait
+// for — just show the same UI immediately if it isn't already installed.
+if(isIOS() && !isRunningInstalled()) showInstallUi();
+// iOS also never fires 'appinstalled' — the only reliable signal left for
+// it (and a safety net for any browser where the button above wasn't
+// used) is noticing the app is already running installed the first time
+// it's actually opened that way; logInstallOnce()'s own localStorage guard
+// keeps this to one row per device regardless of how many times it fires.
+if(isRunningInstalled()) logInstallOnce('standalone-detected');
+
+async function triggerInstall(){
+  if(deferredInstallPrompt){
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    promptEvent.prompt();
+    try{ await promptEvent.userChoice; }catch(e){}
+    // Whether accepted or dismissed, Chrome won't re-fire
+    // beforeinstallprompt again for a while — nothing more to offer right
+    // now either way.
+    hideInstallUi();
+  } else if(isIOS()){
+    document.getElementById('iosInstallBackdrop').classList.add('open');
+  }
+}
+document.getElementById('installBannerBtn').addEventListener('click', triggerInstall);
+document.getElementById('installBtnHeader').addEventListener('click', triggerInstall);
+document.getElementById('installBannerDismiss').addEventListener('click', () => {
+  document.getElementById('installBanner').classList.remove('show');
+  try{ localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now())); }catch(e){}
+});
+document.getElementById('iosInstallCloseBtn').addEventListener('click', () => document.getElementById('iosInstallBackdrop').classList.remove('open'));
+document.getElementById('iosInstallBackdrop').addEventListener('click', e => { if(e.target.id === 'iosInstallBackdrop') document.getElementById('iosInstallBackdrop').classList.remove('open'); });
+</script>
+</body>
+</html>

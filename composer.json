@@ -1,0 +1,5 @@
+{
+    "name": "kc-carpool/push-notifications",
+    "description": "Unused as of round 115 — push notifications are now sent with pure PHP (see webpush.php), no Composer dependency needed. This file is kept only so an old checkout doesn't reference a missing file; safe to delete.",
+    "require": {}
+}
