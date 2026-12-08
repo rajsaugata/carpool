@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="refresh" content="0; url=./index.html">
+<title>SMARTY</title>
+</head>
+<body>
+<!--
+  index.html is now the one canonical file (it's what manifest.json's
+  start_url points to, and what the service worker caches as the app
+  shell). This file used to be a byte-for-byte duplicate, which meant an
+  edit to one and not the other would silently fork the app — so it's
+  now just a redirect, kept around in case anything still links here.
+-->
+<p><a href="./index.html">Open SMARTY</a></p>
+<script>location.replace('./index.html');</script>
+</body>
+</html>

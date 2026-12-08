@@ -1,0 +1,108 @@
+# KC Carpool — Apache performance + security settings.
+#
+# Every block below is wrapped in <IfModule>, so if a module isn't loaded
+# on this server the block is just skipped — this file is safe to have in
+# place even if you're not sure which Apache modules are enabled.
+
+# ---------- HTTPS ----------
+# This app is deployed at https://smartyonline.in/carpool/ — real TLS, not
+# a home-network-only setup. Force plain HTTP to HTTPS so a session cookie
+# (marked Secure as of this round — see auth.php) is never silently
+# dropped by a browser that happened to load the page over HTTP, and so
+# login credentials are never sent in the clear. ONLY keep this block
+# enabled while HTTPS is actually working on this host — if you ever move
+# this app somewhere without a TLS certificate, this turns into a redirect
+# loop and needs to come out (along with the Secure cookie flag in
+# auth.php and the HSTS header below).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # The Composer-managed web-push library, if installed, lives in vendor/
+  # right alongside these files — nothing in this app serves it directly
+  # to a browser, so there's no reason for it to be web-reachable at all.
+  RewriteCond %{REQUEST_URI} ^/.*vendor/ [NC]
+  RewriteRule .* - [F,L]
+
+  # Same story for the vendored WebAuthn library (lib/webauthn/) behind
+  # the new "face lock" login option — only webauthn_helper.php ever
+  # requires() these files server-side; a browser has no reason to fetch
+  # them directly (they're MIT-licensed open source either way, so this
+  # is tidiness/defense-in-depth, not a secret being protected).
+  RewriteCond %{REQUEST_URI} ^/.*lib/webauthn/ [NC]
+  RewriteRule .* - [F,L]
+</IfModule>
+
+# ---------- security headers ----------
+# Deliberately NOT including a Content-Security-Policy here — admin.html/
+# dashboard.html/index.html all rely on large inline <script>/<style>
+# blocks (this app's whole one-file-per-page design), so a real CSP would
+# need either a broad 'unsafe-inline' (not much of a policy) or a bigger
+# refactor to move everything external with nonces — worth doing
+# properly in its own round, not bolted on here.
+<IfModule mod_headers.c>
+  # Stops a browser from ever guessing a response is something other than
+  # what its Content-Type says (e.g. treating a JSON error message as
+  # executable HTML/JS because it "looks like" it might be).
+  Header always set X-Content-Type-Options "nosniff"
+  # Nothing in this app is meant to be framed by another site — this is
+  # the standard clickjacking defense for the admin login and every other
+  # page here.
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # Sends the full URL as a referrer only to this same site; other sites
+  # you link out to (or that you're linked from) just see the origin.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Tells the browser to remember, for 6 months, to always use HTTPS for
+  # this host even if someone types plain http:// or an old link points
+  # there — belt-and-suspenders on top of the redirect above. Remove this
+  # immediately if HTTPS ever needs to come off this domain; unlike the
+  # redirect, a browser that's already seen this header will refuse to
+  # even try plain HTTP until the max-age expires.
+  Header always set Strict-Transport-Security "max-age=15768000; includeSubDomains"
+</IfModule>
+
+# ---------- block direct access to files nothing should fetch over HTTP ----------
+# None of these are meant to be requested by a browser — schema.sql and
+# the migration scripts' own source aren't served to end users, and
+# admin_config.php/db.php/vapid_config.php are read via PHP's require(),
+# never over HTTP, so denying direct requests to them costs nothing and
+# closes off one more way a server misconfiguration could ever leak their
+# contents as plain text instead of executing them. (The migrate_v*.php
+# and vapid_setup.php SCRIPTS themselves stay reachable — they're gated by
+# an admin-login check inside each file now, not blocked here, since the
+# admin still needs to be able to open them in a browser.)
+<FilesMatch "(^schema\.sql$|^composer\.(json|lock)$|^README.*\.md$|^db\.php$|^admin_config\.php$|^vapid_config\.php$|^cron_config\.php$|^webauthn_helper\.php$|^faceapi_helper\.php$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Compress text-based responses (HTML/CSS/JS/JSON) before sending them.
+# These files are mostly text and compress very well (often 60-80%
+# smaller over the wire) — the biggest win on a slow mobile connection,
+# since it's pure transfer-size reduction with no visual or behavior
+# change at all.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# Let browsers cache icons/manifest for a while — they rarely change and
+# aren't covered by the service worker's own versioning the way
+# index.html/dashboard.html/admin.html are. The HTML/JS files themselves
+# are deliberately NOT given a long browser cache lifetime here — that's
+# handled by sw.js's own CACHE_VERSION mechanism, and adding a second,
+# separate HTTP-level cache on top of it would risk the two disagreeing
+# about what's "current."
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType application/manifest+json "access plus 1 day"
+</IfModule>

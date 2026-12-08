@@ -1,0 +1,98 @@
+<?php
+// cron_config.php.example — copy this file to cron_config.php and set your
+// own secret. cron_config.php itself is gitignored (see .gitignore) so your
+// real secret never gets committed to the repo.
+//
+// cron_config.php — the shared secret that lets an external scheduler
+// trigger this app's time-based background actions (departure reminders,
+// payment reminders, and — as of round 89 — the daily news refresh)
+// without a real admin login.
+//
+// This app has no built-in job runner — PHP only runs when a browser (or
+// something else) actually requests a page — so "send a push 20 minutes
+// before departure" needs *something* outside the app to visit
+// api.php?action=send_departure_reminders every few minutes. That
+// something can't easily hold an admin session cookie, so instead it
+// proves itself with this one shared secret, passed as ?secret=... on the
+// request — same idea as the admin password, just for a machine instead
+// of a person.
+//
+// *** SET THIS BEFORE USING EITHER REMINDER *** — the value below is a
+// deliberate non-secret, not a working default, same as admin_config.php.
+// Pick a long random string (there's no need to remember or type this one
+// by hand, so it can be as long and random as you like).
+//
+// Once you've set it, point a free scheduler at these URLs (with your
+// real secret in place of the placeholder below), on whatever cadence
+// makes sense:
+//
+//   .../api.php?action=send_departure_reminders&secret=YOUR-SECRET
+//     — every 5-10 minutes; only actually pushes to someone whose
+//       confirmed ride departs in the next ~20-30 minutes and hasn't
+//       already been reminded for that specific booking.
+//   .../api.php?action=send_payment_reminders&secret=YOUR-SECRET
+//     — once a day (or less) is plenty; only actually pushes to someone
+//       with an unpaid confirmed trip who hasn't been reminded in the
+//       last few days.
+//   .../api.php?action=refresh_news&secret=YOUR-SECRET
+//     — once a day is exactly right (this is what makes the passenger
+//       dashboard's "Daily news" tile change day to day) — re-fetches
+//       West Bengal/India/World headlines from Google News' free RSS
+//       feeds and caches them in news_cache. A single scope's fetch
+//       failing (Google briefly unreachable, format hiccup, etc.) just
+//       leaves that scope's previous headlines in place rather than
+//       clearing them — see the new Built section in the project doc for
+//       the full design. Requires migrate_v30.php to have been run first.
+//   .../api.php?action=refresh_movies&secret=YOUR-SECRET
+//     — once a day is exactly right (this is what makes the "More for
+//       you" > Entertainment tile's Web series/Movies picks change week
+//       to week) — pulls this week's Hindi/Bengali/English titles from
+//       The Movie Database (TMDB) and caches them in movies_cache. Needs
+//       its own separate free API key first — see movies_config.php.example
+//       for the sign-up steps — and requires migrate_v34.php to have been
+//       run first. Same "leave the old cache alone on a failure" safety
+//       as refresh_news above.
+//   .../api.php?action=refresh_reels&secret=YOUR-SECRET
+//     — round 147: once a day is exactly right (this is what keeps the
+//       "More for you" > Trending Reels tile's picks actually current) —
+//       searches once per language this app cares about (every state's
+//       own regional language, plus Hindi and English), filtered to
+//       short-form/no-adult-content/most-viewed, and caches the combined
+//       result in reels_cache. Needs its own separate free API key first
+//       — see youtube_config.php.example for the sign-up steps and the
+//       quota cost (~1,500 units/day, still comfortably inside YouTube's
+//       free 10,000/day) — and requires migrate_v52.php to have been run
+//       first.
+//   .../api.php?action=refresh_daily_hits&secret=YOUR-SECRET
+//     — round 193: OPTIONAL, and unlike every other line above, this one
+//       is expensive on purpose — read this before turning it on. It
+//       resolves all 100 of that day's "Daily Hits" (Hindi+Bengali
+//       Popular/Trending songs) to real, full-length YouTube videos in one
+//       pass, once a day, early morning is best. At 100 units per song
+//       search, that's the ENTIRE 10,000-unit free daily YouTube quota —
+//       gone in one job. That means refresh_reels above (~1,500 units)
+//       and any passenger tapping a song anywhere else in the app that
+//       same day can fail to resolve until the quota resets. This is a
+//       real trade-off the app's owner chose deliberately (see the
+//       round-193 project-doc writeup) in exchange for Daily Hits' 100
+//       songs being genuinely full-length the moment the app opens each
+//       morning, rather than only after someone taps each one. Skipping
+//       this line entirely is completely safe — Daily Hits still works
+//       and still shows its 100 songs, they just resolve to full length
+//       lazily (the first tap, same as everywhere else in the app) instead
+//       of all at once. Needs youtube_config.php set up first (same key as
+//       refresh_reels/song_youtube_link) and requires migrate_v62.php to
+//       have been run first.
+//
+// Locally, Windows Task Scheduler can run a small script that just curls
+// (or even just opens, e.g. via curl.exe bundled with modern Windows)
+// those URLs on a schedule. Once this app is live at smartyonline.in,
+// your host's cPanel almost certainly has a "Cron Jobs" section that can
+// do the same with a one-line curl command — no paid service needed
+// either way.
+//
+// Leaving this as the placeholder below just means both reminder actions
+// always reply "not configured" and never send anything — safe by
+// default, not silently broken.
+
+$CRON_SECRET = 'CHANGE-THIS-SECRET-BEFORE-USING-SCHEDULED-REMINDERS';

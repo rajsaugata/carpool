@@ -1,0 +1,305 @@
+<title>The Passenger Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#F5F7FC;
+    --surface:#FFFFFF;
+    --ink:#101828;
+    --ink-dim:#4A5578;
+    --primary:#1D4ED8;
+    --primary-dark:#1E3FAE;
+    --primary-soft:#E4ECFC;
+    --accent:#F97316;
+    --accent-soft:#FEE9D6;
+    --success:#15803D;
+    --success-soft:#DCFCE7;
+    --line:#D7DEEF;
+    --shadow:rgba(29,78,216,0.10);
+    --font-display:'Archivo Black','Arial Black',sans-serif;
+    --font-body:'IBM Plex Sans','Segoe UI',sans-serif;
+    --font-mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0B1020;
+      --surface:#141A2E;
+      --ink:#EDF1FC;
+      --ink-dim:#9AA6C9;
+      --primary:#6C93FF;
+      --primary-dark:#4C74E0;
+      --primary-soft:#1C2A52;
+      --accent:#FF9B54;
+      --accent-soft:#3A2716;
+      --success:#4ADE80;
+      --success-soft:#123321;
+      --line:#2A3357;
+      --shadow:rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1020;
+    --surface:#141A2E;
+    --ink:#EDF1FC;
+    --ink-dim:#9AA6C9;
+    --primary:#6C93FF;
+    --primary-dark:#4C74E0;
+    --primary-soft:#1C2A52;
+    --accent:#FF9B54;
+    --accent-soft:#3A2716;
+    --success:#4ADE80;
+    --success-soft:#123321;
+    --line:#2A3357;
+    --shadow:rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:740px; margin:0 auto; padding:52px 24px 72px;}
+
+  /* ---------- hero ---------- */
+  .hero{display:flex; align-items:flex-start; gap:18px; margin-bottom:8px;}
+  .mark{
+    flex:none; width:52px; height:52px; border-radius:12px;
+    background:var(--primary); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:18px; letter-spacing:-0.02em;
+    box-shadow:0 4px 14px var(--shadow);
+  }
+  .route-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:var(--font-mono); font-size:11px; font-weight:500;
+    letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--primary); background:var(--primary-soft);
+    padding:4px 10px; border-radius:20px; margin:0 0 10px;
+  }
+  .route-badge .sep{color:var(--accent);}
+  h1{
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(1.7rem, 4vw, 2.3rem); line-height:1.08;
+    margin:0 0 10px; letter-spacing:-0.01em;
+    text-wrap:balance;
+  }
+  .tagline{
+    margin:0; color:var(--ink-dim); font-size:1rem; line-height:1.6;
+    max-width:52ch;
+  }
+
+  /* ---------- the route ---------- */
+  .route{margin-top:52px;}
+  .stations{
+    list-style:none; margin:0; padding:0;
+    display:flex; flex-direction:column; gap:34px;
+    position:relative;
+  }
+  .stations::before{
+    content:"";
+    position:absolute; left:26px; top:26px; bottom:26px; width:3px;
+    background:linear-gradient(to bottom, var(--primary), var(--accent));
+    border-radius:3px; opacity:0.55;
+  }
+  .station{display:flex; gap:20px; position:relative;}
+  .node{
+    flex:none; width:52px; height:52px; border-radius:50%;
+    background:var(--primary); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:19px;
+    position:relative; z-index:2;
+    box-shadow:0 3px 10px var(--shadow);
+  }
+  .station:last-of-type .node{background:var(--accent); box-shadow:0 3px 10px rgba(249,115,22,0.25);}
+  .stop{flex:1; padding-top:6px;}
+  .stop h2{
+    display:flex; align-items:center; gap:9px;
+    font-family:var(--font-display); font-weight:400;
+    font-size:1.08rem; margin:0 0 7px; color:var(--ink);
+    text-wrap:balance;
+  }
+  .stop h2 svg{flex:none; width:19px; height:19px; color:var(--primary); stroke:currentColor;}
+  .station:last-of-type h2 svg{color:var(--accent);}
+  .stop p{margin:0 0 8px; color:var(--ink-dim); font-size:0.95rem; line-height:1.62; max-width:56ch;}
+  .stop .note{
+    display:inline-block; font-family:var(--font-mono); font-size:0.76rem;
+    color:var(--primary-dark); background:var(--primary-soft);
+    padding:7px 11px; border-radius:9px; line-height:1.55; max-width:54ch;
+  }
+  .status-word{font-weight:600;}
+  .status-pending{color:#B45309;}
+  .status-confirmed{color:var(--success);}
+  .status-declined{color:var(--ink-dim);}
+
+  /* ---------- quick stops ---------- */
+  .quickstops{margin-top:60px;}
+  .section-label{
+    font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--ink-dim); margin:0 0 16px;
+  }
+  .cards{display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;}
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; box-shadow:0 1px 3px var(--shadow);
+  }
+  .card h3{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-display); font-weight:400; font-size:0.92rem;
+    margin:0 0 7px; color:var(--ink);
+  }
+  .card h3 svg{flex:none; width:16px; height:16px; color:var(--accent); stroke:currentColor;}
+  .card p{margin:0; font-size:0.87rem; color:var(--ink-dim); line-height:1.58;}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:56px; padding-top:22px; border-top:1px dashed var(--line); text-align:center;}
+  footer p{font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-dim); margin:0; line-height:1.6;}
+
+  @media (max-width:560px){
+    .cards{grid-template-columns:1fr;}
+    .station{gap:14px;}
+    .node{width:44px; height:44px; font-size:16px;}
+    .stations::before{left:22px;}
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    .station, .card{animation:rise 0.5s ease both;}
+    .station:nth-of-type(1){animation-delay:0.02s;}
+    .station:nth-of-type(2){animation-delay:0.07s;}
+    .station:nth-of-type(3){animation-delay:0.12s;}
+    .station:nth-of-type(4){animation-delay:0.17s;}
+    .station:nth-of-type(5){animation-delay:0.22s;}
+    .station:nth-of-type(6){animation-delay:0.27s;}
+    .station:nth-of-type(7){animation-delay:0.32s;}
+    @keyframes rise{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="mark">S</div>
+    <div class="hero-text">
+      <p class="route-badge">Kalyani <span class="sep">⇄</span> Candor</p>
+      <h1>The Passenger Line</h1>
+      <p class="tagline">Everything a rider needs to use <span id="pgAppName">SMARTY</span> — from your first sign-up to the ride itself.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="route" id="pgRouteSection" aria-label="How passengers use SMARTY">
+      <ol class="stations">
+
+        <li class="station">
+          <div class="node">1</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Create your account</h2>
+            <p>Open the dashboard and tap <strong>Create account</strong>. Enter your name, your WhatsApp number with country code, and a password of at least 4 characters.</p>
+            <p class="note">Already on the roster? If the admin added you with this same WhatsApp number, this step just sets a password on that entry — your boarding point, drop point, and rate stay exactly as they were.</p>
+          </div>
+        </li>
+
+        <li class="station">
+          <div class="node">2</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Log in anytime</h2>
+            <p>Already have an account? Enter your WhatsApp number and password on the same dashboard page — you're straight through to your requests, your travel partner's details, and this week's trips.</p>
+          </div>
+        </li>
+
+        <li class="station">
+          <div class="node">3</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Check the board</h2>
+            <p>The public board lists every trip the admin has published this week, in both directions, with a live seat count on each leg — so you know what's open before you ask.</p>
+          </div>
+        </li>
+
+        <li class="station">
+          <div class="node">4</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Request your seat(s)</h2>
+            <p>From your dashboard, tick every trip you need and choose a direction for each — or <strong>Select all</strong> for the whole week. One tap on <strong>Send requests</strong> puts all of them in front of the admin at once.</p>
+            <p class="note">Every request still needs the admin's confirmation — sending it books nothing on its own.</p>
+          </div>
+        </li>
+
+        <li class="station">
+          <div class="node">5</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Track your request</h2>
+            <p><strong>My requests</strong> on your dashboard shows exactly where each one stands: <span class="status-word status-pending">Pending review</span>, <span class="status-word status-confirmed">Confirmed</span>, or <span class="status-word status-declined">Declined</span> — updated the moment the admin acts.</p>
+          </div>
+        </li>
+
+        <li class="station">
+          <div class="node">6</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/><path d="M9 11V7h6v4"/></svg>Ride day</h2>
+            <p>Once a trip is finalized, your travel partner sends a WhatsApp message with their live location when the ride starts, and again to wrap it up when it ends.</p>
+          </div>
+        </li>
+
+        <li class="station">
+          <div class="node">7</div>
+          <div class="stop">
+            <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Stay in the loop</h2>
+            <p>Turn on push notifications from your dashboard to hear the moment a request is confirmed or a trip begins. Early in the week, watch for one WhatsApp message carrying your whole week's confirmed schedule at a glance.</p>
+          </div>
+        </li>
+
+      </ol>
+    </section>
+
+    <section class="quickstops">
+      <p class="section-label">Whenever you need them</p>
+      <div class="cards">
+
+        <article class="card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3v-6h6v6h3a1 1 0 0 0 1-1V10"/></svg>Travel partner info</h3>
+          <p><strong>About your travel partner</strong> shows their WhatsApp number and daily commute route once you're logged in — handy the moment a ride's about to start.</p>
+        </article>
+
+        <article class="card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Update your details</h3>
+          <p>Boarding point, drop point, and gender live under <strong>My details</strong> on your dashboard — change any of them whenever your routine does.</p>
+        </article>
+
+        <article class="card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Change your password</h3>
+          <p>Know your current password and want a new one? <strong>Change password</strong> takes just your old one and a new one — no admin needed.</p>
+        </article>
+
+        <article class="card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</h3>
+          <p>Available wherever you're signed in — your dashboard and the public board both carry a <strong>Log out</strong> link within easy reach.</p>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>All of it runs on your WhatsApp number — keep it current on your account and you won't miss a ride.</p>
+  </footer>
+
+</div>
+
+<script>
+  // This page is otherwise pure static HTML/CSS, no data to fetch — the
+  // only reason for a script here at all is picking up the admin-settable
+  // app name (Profile tab in admin.html) instead of staying hardcoded as
+  // "SMARTY". A failed or slow fetch just leaves the default text in
+  // place, so this never blocks or breaks the page.
+  fetch('./api.php?action=schedule').then(r => r.json()).then(data => {
+    const name = data && data.app_name;
+    if(!name || name === 'SMARTY') return;
+    const tagline = document.getElementById('pgAppName');
+    if(tagline) tagline.textContent = name;
+    const section = document.getElementById('pgRouteSection');
+    if(section) section.setAttribute('aria-label', `How passengers use ${name}`);
+  }).catch(() => {});
+</script>
+
