@@ -56,7 +56,7 @@ Exit codes: 0 ok, 1 API or Claude error, 2 usage error, 3 not logged in.
 
 ## How the agent is safe to use
 
-- About 50 carpool actions are exposed as typed tools. Read tools run freely;
+- 51 carpool actions are exposed as typed tools. Read tools run freely;
   write tools always ask first unless you pass `--yes`.
 - Tool inputs are checked (types, required fields, allowed values) before
   anything is sent.
